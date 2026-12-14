@@ -4,184 +4,378 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>תזרים בשליטה – ניהול כספים לעסקים ולעמותות</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<meta name="description" content="כמה אתה מרוויח באמת, איפה הכסף, ומה מחכה לך בחודש הבא. ליווי חודשי בניהול הכספים של העסק או העמותה.">
+<meta property="og:title" content="תזרים בשליטה – סדר בכסף. שליטה בעסק.">
+<meta property="og:description" content="כמה אתה מרוויח באמת, איפה הכסף, ומה מחכה לך בחודש הבא.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta name="theme-color" content="#123D2C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23123D2C'/%3E%3Cpolygon points='12,42 27,42 49,72 34,72' fill='%23FF8A7A'/%3E%3Cpolygon points='34,72 49,72 85,24 70,24' fill='%236FDC9A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/heebo@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/heebo@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/heebo@5/800.css">
 <style>
-body{margin:0}
-a{color:#17794A}a:hover{color:#0F5A36}
+:root{--ink:#123D2C;--green:#17794A;--mint:#6FDC9A;--mint2:#A9E8C3;--red:#C62828;--coral:#FF8A7A;--paper:#EEF5EF;--muted:#3D5145;--line:#D3E2D7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;font-family:'Heebo',sans-serif;color:var(--ink);font-size:18px;line-height:1.6}
+a{color:var(--green)}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1080px;margin:0 auto}
+section{padding:84px 6%}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800;line-height:1.2}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:16px 6%;border-bottom:1px solid #DDE8E0;transition:box-shadow .3s,padding .3s}
+header.scrolled{box-shadow:0 6px 18px rgba(18,61,44,.08);padding-top:10px;padding-bottom:10px}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800}
+.btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:12px;transition:transform .18s ease,box-shadow .18s ease,background-color .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(18,61,44,.2)}
+.btn-dark{background:var(--green);color:#fff;padding:12px 22px}
+.btn-dark:hover{background:#0F5A36;color:#fff}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:80px 6% 90px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center}
+.kicker{font-weight:700;color:var(--mint2)}
+.hero h1{font-size:clamp(34px,4.6vw,56px);font-weight:800;line-height:1.15;margin:18px 0 20px;text-wrap:balance}
+.hero p{font-size:20px;color:#D5E6DB;max-width:620px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.btn-mint{background:var(--mint);color:var(--ink);padding:16px 28px;font-size:20px}
+.btn-mint:hover{color:var(--ink)}
+.btn-ghost{border:2px solid var(--mint);color:#fff;padding:14px 26px;font-size:20px;font-weight:700}
+.btn-ghost:hover{color:#fff;background:rgba(111,220,154,.12)}
+.uline{background-image:linear-gradient(var(--mint),var(--mint));background-repeat:no-repeat;background-position:100% 94%;background-size:100% 5px}
+
+/* forecast card */
+.fc{background:#0C2A1E;border:1px solid #23533F;border-radius:20px;padding:22px 22px 16px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.fc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.fc-title{font-weight:700;color:#D5E6DB;font-size:16px}
+.fc-tag{white-space:nowrap;font-size:13px;color:var(--mint2);border:1px solid #2E6B52;border-radius:999px;padding:2px 10px}
+.fc svg{display:block;width:100%;height:auto;margin-top:10px}
+.fc-note{display:flex;gap:16px;font-size:13px;color:#9FC3AE;margin-top:6px}
+.fc-note i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.alert{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#2A1414;border:1px solid #5A2626;color:#FFD1CA;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.45}
+.alert b{color:#fff}
+.alert .dot{flex:0 0 10px;height:10px;border-radius:50%;background:var(--coral);margin-top:6px}
+
+/* pains */
+.grid{display:grid;gap:20px}
+.pains{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.pain{border:1px solid var(--line);border-radius:14px;padding:26px;position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease;background:#fff}
+.pain::before{content:"";position:absolute;top:0;right:0;left:0;height:5px;background:var(--red);transform-origin:right}
+.pain:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(18,61,44,.09)}
+.pain h3{font-size:22px;font-weight:700;line-height:1.35;margin-bottom:8px}
+.pain p,.muted{color:var(--muted)}
+
+/* compare */
+.compare{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.col{border-radius:16px;padding:30px}
+.col h3{font-size:22px;font-weight:800;margin-bottom:14px}
+.col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.col li{display:flex;gap:12px;align-items:flex-start}
+.ic{flex:0 0 22px;height:22px;margin-top:3px}
+.col.now{background:#fff;border:1px solid var(--line)}
+.col.now h3{color:var(--red)}
+.col.now li{color:var(--muted)}
+.col.me{background:var(--ink);color:#fff}
+.col.me h3{color:var(--mint)}
+.col.me li{color:#D5E6DB}
+
+/* know */
+.know{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 40px}
+.k{padding-top:16px;position:relative}
+.k::before{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:var(--green);transform-origin:right;border-radius:2px}
+.k h3{font-size:21px;font-weight:700;margin-bottom:6px}
+
+/* steps */
+.how{background:var(--ink);color:#fff}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:40px}
+.track{position:absolute;top:21px;right:22px;width:calc(75% + 18px);height:3px;background:#2B5C47;border-radius:2px}
+.track span{position:absolute;inset:0;background:var(--mint);transform-origin:right;transform:scaleX(var(--p,1));border-radius:2px}
+.step{position:relative}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;background:#1E4D39;color:#9FC3AE;border:2px solid #2B5C47;position:relative;z-index:1;transition:background .4s,color .4s,border-color .4s,transform .4s}
+.step.on .num{background:var(--mint);color:var(--ink);border-color:var(--mint);transform:scale(1.06)}
+.step h3{font-size:22px;font-weight:700;margin:16px 0 6px}
+.step p{color:#D5E6DB}
+
+/* bottom */
+.split{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.split>div{flex:1 1 380px}
+.contact{background:var(--paper);border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:14px}
+.checks{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.checks li{display:flex;gap:12px;align-items:flex-start}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.dock{display:none}
+.call{background:var(--green);color:#fff;padding:16px 24px;font-size:20px;text-align:center;position:relative}
+.call:hover{color:#fff}
+.wa{background:#fff;color:var(--green);border:2px solid var(--green);padding:14px 24px;font-size:20px;text-align:center}
+.wa:hover{background:var(--green);color:#fff}
+footer{border-top:1px solid #DDE8E0;padding:28px 6%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:16px;color:var(--muted)}
+
+@media (max-width:860px){
+ header{flex-wrap:nowrap;padding:10px 5%}
+ .brand{font-size:19px;gap:8px}
+ .brand svg{width:36px;height:36px}
+ .btn-dark{padding:9px 14px;font-size:15px;white-space:nowrap}
+ .hide-m{display:none}
+ .hero .wrap{grid-template-columns:1fr}
+ .steps{grid-template-columns:1fr;gap:28px}
+ .track{top:22px;bottom:22px;right:21px;left:auto;width:3px;height:auto}
+ .step:last-child{background:var(--ink)}
+ .dock{display:flex;gap:10px;position:fixed;z-index:30;right:0;left:0;bottom:0;padding:10px 4% calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #DDE8E0;box-shadow:0 -6px 18px rgba(18,61,44,.1);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+ .dock.show{transform:none}
+ .dock a{flex:1;text-align:center;text-decoration:none;font-weight:800;font-size:17px;padding:13px 8px;border-radius:12px}
+ .dock .d1{background:var(--green);color:#fff}
+ .dock .d2{background:#fff;color:var(--green);border:2px solid var(--green)}
+ footer{padding-bottom:96px}
+ .track span{transform-origin:top;transform:scaleY(var(--p,1))}
+ .step{display:grid;grid-template-columns:44px 1fr;column-gap:16px}
+ .step h3{margin-top:6px}
+ .step p{grid-column:2}
+}
+
+/* ---------- motion (only with JS + motion allowed) ---------- */
+@media (prefers-reduced-motion:no-preference){
+ html.js .mk-a,html.js .mk-b{transform-box:fill-box}
+ html.js .mk-a{transform-origin:100% 100%}
+ html.js .mk-b{transform-origin:0% 100%}
+ html.js .brand.draw .mk-a{animation:pop .45s cubic-bezier(.2,.7,.2,1) .15s both}
+ html.js .brand.draw .mk-b{animation:pop .55s cubic-bezier(.2,.7,.2,1) .5s both}
+ @keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+ html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+ html.js .rv.in{opacity:1;transform:none}
+ html.js .rv-side{opacity:0;transform:translateX(-40px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+ html.js .rv-side.in{opacity:1;transform:none}
+
+ html.js .uline{background-size:0% 5px;transition:background-size 1s cubic-bezier(.2,.7,.2,1) 1s}
+ html.js .uline.in{background-size:100% 5px}
+
+ html.js .pain::before{transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.7,.2,1) calc(var(--d,0ms) + 250ms)}
+ html.js .pain.in::before{transform:scaleX(1)}
+ html.js .k::before{transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.7,.2,1) calc(var(--d,0ms) + 200ms)}
+ html.js .k.in::before{transform:scaleX(1)}
+
+ html.js .col li{opacity:0;transform:translateX(-14px);transition:opacity .45s ease,transform .45s ease;transition-delay:var(--d,0ms)}
+ html.js .col.in li{opacity:1;transform:none}
+ html.js .ic path{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .5s ease;transition-delay:calc(var(--d,0ms) + 150ms)}
+ html.js .col.in .ic path{stroke-dashoffset:0}
+
+ html.js .bar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+ html.js .bar.neg{transform-origin:50% 0%}
+ html.js .fc.in .bar{transform:scaleY(1)}
+ html.js .fc .fline{stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.6s ease .5s}
+ html.js .fc.in .fline{stroke-dashoffset:0}
+ html.js .fc .pts circle{opacity:0;transition:opacity .4s ease 1.9s}
+ html.js .fc.in .pts circle{opacity:1}
+ html.js .checks li{opacity:0;transform:translateX(-14px);transition:opacity .45s ease,transform .45s ease;transition-delay:var(--d,0ms)}
+ html.js .rv.in .checks li{opacity:1;transform:none}
+ html.js .checks .ic path{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .5s ease;transition-delay:calc(var(--d,0ms) + 150ms)}
+ html.js .rv.in .checks .ic path{stroke-dashoffset:0}
+ html.js .fc .today{animation:ring 2.4s ease-out 2.2s infinite}
+ @keyframes ring{0%{r:5;opacity:.9}100%{r:16;opacity:0}}
+ html.js .alert{opacity:0;transform:translateY(10px);transition:opacity .5s ease 2s,transform .5s ease 2s}
+ html.js .fc.in .alert{opacity:1;transform:none}
+
+ html.js .track span{transition:transform .2s linear}
+ html.js .call::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:0 0 0 0 rgba(23,121,74,.45);animation:nudge 3.2s ease-out 1s infinite}
+ @keyframes nudge{0%{box-shadow:0 0 0 0 rgba(23,121,74,.45)}70%,100%{box-shadow:0 0 0 14px rgba(23,121,74,0)}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-<style>html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 
-<div dir="rtl" style="background: #FFFFFF; font-family: 'Heebo', sans-serif; color: #123D2C; font-size: 18px; line-height: 1.6">
-
-<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 6%; border-bottom: 1px solid #DDE8E0">
-<div style="display: flex; align-items: center; gap: 12px">
-<svg width="44" height="44" viewBox="0 0 96 96" role="img" aria-label="סמל תזרים בשליטה">
-<rect width="96" height="96" rx="22" fill="#123D2C"></rect>
-<polygon points="12,42 27,42 49,72 34,72" fill="#FF8A7A"></polygon><polygon points="34,72 49,72 85,24 70,24" fill="#6FDC9A"></polygon>
-</svg>
-<div style="font-size: 24px; font-weight: 800">תזרים בשליטה</div>
-</div>
-<a href="#contact" style="display: inline-block; background: #17794A; color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 10px">לתיאום שיחת היכרות</a>
+<header id="top">
+ <div class="brand">
+  <svg width="44" height="44" viewBox="0 0 96 96" role="img" aria-label="סמל תזרים בשליטה"><rect width="96" height="96" rx="22" fill="#123D2C"/><polygon class="mk-a" points="12,42 27,42 49,72 34,72" fill="#FF8A7A"/><polygon class="mk-b" points="34,72 49,72 85,24 70,24" fill="#6FDC9A"/></svg>
+  <span>תזרים בשליטה</span>
+ </div>
+ <a class="btn btn-dark" href="#contact"><span class="hide-m">לתיאום </span>שיחת היכרות</a>
 </header>
 
-<section style="background: #123D2C; color: #FFFFFF; padding: 88px 6%">
-<div style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
-<div style="font-size: 18px; font-weight: 700; color: #A9E8C3">ניהול כספים לעסקים ולעמותות</div>
-<h1 style="margin: 0; font-size: clamp(36px, 5vw, 60px); font-weight: 800; line-height: 1.15; text-wrap: balance">עובד קשה, מגלגל הרבה כסף, ועדיין לא יודע אם אתה מרוויח?</h1>
-<p style="margin: 0; font-size: 21px; color: #D5E6DB; max-width: 680px">רוב בעלי העסקים מנהלים את הכסף לפי תחושת בטן ולפי היתרה בבנק. אני אתן לך תשובות ברורות: כמה אתה מרוויח, איפה הכסף, ומה מחכה לך בחודש הבא.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 14px">
-<a href="#contact" style="display: inline-block; background: #6FDC9A; color: #123D2C; text-decoration: none; font-weight: 800; padding: 16px 28px; border-radius: 12px; font-size: 20px">לתיאום שיחת היכרות ללא עלות</a>
-<a href="#how" style="display: inline-block; border: 2px solid #6FDC9A; color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 14px 26px; border-radius: 12px; font-size: 20px">איך זה עובד</a>
-</div>
-</div>
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <div class="kicker rv">ניהול כספים לעסקים ולעמותות</div>
+   <h1 class="rv">עובד קשה, מגלגל הרבה כסף, ועדיין לא יודע אם אתה <span class="uline">מרוויח</span>?</h1>
+   <p class="rv">רוב בעלי העסקים מנהלים את הכסף לפי תחושת בטן ולפי היתרה בבנק. אני אתן לך תשובות ברורות: כמה אתה מרוויח, איפה הכסף, ומה מחכה לך בחודש הבא.</p>
+   <div class="ctas rv">
+    <a class="btn btn-mint" href="#contact">לתיאום שיחת היכרות ללא עלות</a>
+    <a class="btn btn-ghost" href="#how">איך זה עובד</a>
+   </div>
+  </div>
+
+  <div class="fc rv-side" aria-label="דוגמה להמחשה של תחזית יתרה לשישה חודשים">
+   <div class="fc-top"><div class="fc-title">היתרה הצפויה בחודשים הקרובים</div><div class="fc-tag">דוגמה להמחשה</div></div>
+   <svg viewBox="0 0 320 170" aria-hidden="true">
+    <line x1="10" y1="100" x2="310" y2="100" stroke="#2E6B52" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <g>
+     <rect class="bar" style="--d:100ms" x="268"  y="58" width="30" height="42" rx="5" fill="#6FDC9A"/>
+     <rect class="bar" style="--d:200ms" x="220"  y="70" width="30" height="30" rx="5" fill="#6FDC9A"/>
+     <rect class="bar neg" style="--d:300ms" x="172" y="100" width="30" height="34" rx="5" fill="#C62828"/>
+     <rect class="bar" style="--d:400ms" x="124" y="80" width="30" height="20" rx="5" fill="#6FDC9A"/>
+     <rect class="bar" style="--d:500ms" x="76" y="52" width="30" height="48" rx="5" fill="#6FDC9A"/>
+     <rect class="bar" style="--d:600ms" x="28" y="34" width="30" height="66" rx="5" fill="#6FDC9A"/>
+    </g>
+    <polyline class="fline" points="283,58 235,70 187,134 139,80 91,52 43,34" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/>
+    <g class="pts" fill="#0C2A1E" stroke="#FFFFFF" stroke-width="2"><circle cx="235" cy="70" r="3.5"/><circle cx="187" cy="134" r="3.5" stroke="#FF8A7A"/><circle cx="139" cy="80" r="3.5"/><circle cx="91" cy="52" r="3.5"/><circle cx="43" cy="34" r="3.5"/></g>
+    <circle class="today" cx="283" cy="58" r="5" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="283" cy="58" r="5" fill="#FFFFFF"/>
+    <g font-size="12" fill="#9FC3AE" text-anchor="middle" font-family="Heebo,sans-serif">
+     <text x="283" y="160">החודש</text><text x="235" y="160">+1</text><text x="187" y="160">+2</text><text x="139" y="160">+3</text><text x="91" y="160">+4</text><text x="43" y="160">+5</text>
+    </g>
+   </svg>
+   <div class="fc-note"><span><i style="background:#6FDC9A"></i>יתרה חיובית</span><span><i style="background:#C62828"></i>צפוי מינוס</span></div>
+   <div class="alert"><span class="dot"></span><span><b>בעוד חודשיים צפוי מינוס.</b> רואים את זה עכשיו, ויש זמן להיערך.</span></div>
+  </div>
+ </div>
 </section>
 
-<section style="padding: 80px 6%">
-<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
-<h2 style="margin: 0; font-size: 36px; font-weight: 800; line-height: 1.2">השאלות שמסתובבות לך בראש בלילה</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
-<div style="border: 1px solid #D3E2D7; border-top: 5px solid #C62828; border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.35">"אני באמת מרוויח, או רק מגלגל כסף?"</h3>
-<p style="margin: 0; color: #3D5145">נכנס הרבה, יוצא הרבה, ובסוף החודש לא ברור מה נשאר.</p>
-</div>
-<div style="border: 1px solid #D3E2D7; border-top: 5px solid #C62828; border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.35">"יש עבודה, יש לקוחות. אז למה החשבון במינוס?"</h3>
-<p style="margin: 0; color: #3D5145">מינוס בבנק לא תמיד אומר שהעסק מפסיד. צריך לדעת לאן הכסף הלך.</p>
-</div>
-<div style="border: 1px solid #D3E2D7; border-top: 5px solid #C62828; border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.35">"יהיה לי כיסוי לתשלומים של החודש הבא?"</h3>
-<p style="margin: 0; color: #3D5145">משכורות, ספקים, הלוואות. מגלים שחסר רק כשהחיוב כבר יורד.</p>
-</div>
-<div style="border: 1px solid #D3E2D7; border-top: 5px solid #C62828; border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.35">"על מה אני מרוויח, ועל מה אני רק עובד קשה?"</h3>
-<p style="margin: 0; color: #3D5145">לפעמים דווקא מה שנמכר הכי הרבה כמעט לא משאיר כסף.</p>
-</div>
-<div style="border: 1px solid #D3E2D7; border-top: 5px solid #C62828; border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.35">"אפשר להרשות לעצמי עוד עובד? עוד ציוד?"</h3>
-<p style="margin: 0; color: #3D5145">החלטות גדולות מתקבלות בלי מספרים, ומקווים לטוב.</p>
-</div>
-<div style="border: 1px solid #D3E2D7; border-top: 5px solid #C62828; border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.35">"הרווחתי יפה השנה. אז איפה הכסף?"</h3>
-<p style="margin: 0; color: #3D5145">על הנייר יש רווח, ובחשבון לא רואים אותו.</p>
-</div>
-</div>
-</div>
+<section>
+ <div class="wrap">
+  <h2 class="rv">השאלות שמסתובבות לך בראש בלילה</h2>
+  <div class="grid pains" style="margin-top:36px">
+   <div class="pain rv"><h3>"אני באמת מרוויח, או רק מגלגל כסף?"</h3><p>נכנס הרבה, יוצא הרבה, ובסוף החודש לא ברור מה נשאר.</p></div>
+   <div class="pain rv"><h3>"יש עבודה, יש לקוחות. אז למה החשבון במינוס?"</h3><p>מינוס בבנק לא תמיד אומר שהעסק מפסיד. צריך לדעת לאן הכסף הלך.</p></div>
+   <div class="pain rv"><h3>"יהיה לי כיסוי לתשלומים של החודש הבא?"</h3><p>משכורות, ספקים, הלוואות. מגלים שחסר רק כשהחיוב כבר יורד.</p></div>
+   <div class="pain rv"><h3>"על מה אני מרוויח, ועל מה אני רק עובד קשה?"</h3><p>לפעמים דווקא מה שנמכר הכי הרבה כמעט לא משאיר כסף.</p></div>
+   <div class="pain rv"><h3>"אפשר להרשות לעצמי עוד עובד? עוד ציוד?"</h3><p>החלטות גדולות מתקבלות בלי מספרים, ומקווים לטוב.</p></div>
+   <div class="pain rv"><h3>"הרווחתי יפה השנה. אז איפה הכסף?"</h3><p>על הנייר יש רווח, ובחשבון לא רואים אותו.</p></div>
+  </div>
+ </div>
 </section>
 
-<section style="background: #EEF5EF; padding: 80px 6%">
-<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
-<h2 style="margin: 0; font-size: 36px; font-weight: 800; line-height: 1.2; max-width: 820px">יש לך רואה חשבון. מתי בפעם האחרונה הוא אמר לך אם אתה מרוויח?</h2>
-<p style="margin: 0; max-width: 780px; color: #3D5145">רואה החשבון דואג שהדיווחים למע"מ ולמס הכנסה יוגשו בזמן, ומסכם שנה שכבר נגמרה. את התשובות שאתה צריך כדי לנהל את העסק מחר בבוקר, אתה לא מקבל מאף אחד. עד היום.</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
-<div style="background: #FFFFFF; border-radius: 16px; padding: 30px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #D3E2D7">
-<h3 style="margin: 0; font-size: 22px; font-weight: 800; color: #C62828">מה שיש לך היום</h3>
-<ul style="margin: 0; padding-inline-start: 22px; color: #3D5145; display: flex; flex-direction: column; gap: 8px">
-<li>דוחות למדינה, מוגשים בזמן</li>
-<li>סיכום של שנה שעברה, חודשים אחרי שנגמרה</li>
-<li>אף אחד לא מתריע לפני שהחשבון נכנס למינוס</li>
-<li>אף אחד לא אומר מה כדאי לעשות אחרת</li>
-</ul>
-</div>
-<div style="background: #123D2C; color: #FFFFFF; border-radius: 16px; padding: 30px; display: flex; flex-direction: column; gap: 12px">
-<h3 style="margin: 0; font-size: 22px; font-weight: 800; color: #6FDC9A">מה שיהיה לך איתי</h3>
-<ul style="margin: 0; padding-inline-start: 22px; color: #D5E6DB; display: flex; flex-direction: column; gap: 8px">
-<li>תשובה ברורה כל חודש: הרווחת או לא, וכמה</li>
-<li>מבט קדימה על החודשים הקרובים</li>
-<li>התראה מראש, לפני שנוצרת בעיה בחשבון</li>
-<li>שיחה על המספרים, בשפה של בעל עסק</li>
-</ul>
-</div>
-</div>
-</div>
+<section style="background:var(--paper)">
+ <div class="wrap">
+  <h2 class="rv" style="max-width:820px">יש לך רואה חשבון. מתי בפעם האחרונה הוא אמר לך אם אתה מרוויח?</h2>
+  <p class="muted rv" style="max-width:780px;margin-top:18px">רואה החשבון דואג שהדיווחים למע"מ ולמס הכנסה יוגשו בזמן, ומסכם שנה שכבר נגמרה. את התשובות שאתה צריך כדי לנהל את העסק מחר בבוקר, אתה לא מקבל מאף אחד. עד היום.</p>
+  <div class="grid compare" style="margin-top:28px">
+   <div class="col now rv">
+    <h3>מה שיש לך היום</h3>
+    <ul>
+     <li><svg class="ic" viewBox="0 0 22 22"><path d="M6 11 L16 11" stroke="#8FA398" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>דוחות למדינה, מוגשים בזמן</li>
+     <li><svg class="ic" viewBox="0 0 22 22"><path d="M6 11 L16 11" stroke="#8FA398" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>סיכום של שנה שעברה, חודשים אחרי שנגמרה</li>
+     <li><svg class="ic" viewBox="0 0 22 22"><path d="M6 6 L16 16 M16 6 L6 16" stroke="#C62828" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>אף אחד לא מתריע לפני שהחשבון נכנס למינוס</li>
+     <li><svg class="ic" viewBox="0 0 22 22"><path d="M6 6 L16 16 M16 6 L6 16" stroke="#C62828" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>אף אחד לא אומר מה כדאי לעשות אחרת</li>
+    </ul>
+   </div>
+   <div class="col me rv">
+    <h3>מה שיהיה לך איתי</h3>
+    <ul>
+     <li><svg class="ic" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#6FDC9A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>תשובה ברורה כל חודש: הרווחת או לא, וכמה</li>
+     <li><svg class="ic" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#6FDC9A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>מבט קדימה על החודשים הקרובים</li>
+     <li><svg class="ic" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#6FDC9A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>התראה מראש, לפני שנוצרת בעיה בחשבון</li>
+     <li><svg class="ic" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#6FDC9A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>שיחה על המספרים, בשפה של בעל עסק</li>
+    </ul>
+   </div>
+  </div>
+ </div>
 </section>
 
-<section style="padding: 80px 6%">
-<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
-<h2 style="margin: 0; font-size: 36px; font-weight: 800; line-height: 1.2">מה תדע כל חודש</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px">
-<div style="display: flex; flex-direction: column; gap: 6px; border-top: 4px solid #17794A; padding-top: 16px">
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">כמה הרווחת באמת</h3>
-<p style="margin: 0; color: #3D5145">לא כמה מכרת ולא כמה נכנס לבנק. כמה נשאר לך בסוף.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px; border-top: 4px solid #17794A; padding-top: 16px">
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">איפה הכסף שלך נמצא</h3>
-<p style="margin: 0; color: #3D5145">כל שקל מקבל כתובת, גם זה שלא רואים בחשבון.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px; border-top: 4px solid #17794A; padding-top: 16px">
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">מה מחכה לך בחודשים הקרובים</h3>
-<p style="margin: 0; color: #3D5145">אם צפוי מחסור בעוד שלושה שבועות, תשמע על זה היום.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px; border-top: 4px solid #17794A; padding-top: 16px">
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">מה בעסק מכניס כסף, ומה רק מעסיק אותך</h3>
-<p style="margin: 0; color: #3D5145">תדע במה כדאי להשקיע יותר, ומה צריך תיקון.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px; border-top: 4px solid #17794A; padding-top: 16px">
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">שהמספרים נכונים</h3>
-<p style="margin: 0; color: #3D5145">בדיקה קבועה שתופסת טעויות ותשלומים כפולים בזמן.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px; border-top: 4px solid #17794A; padding-top: 16px">
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">מה לעשות עכשיו</h3>
-<p style="margin: 0; color: #3D5145">פגישה חודשית שיוצאים ממנה עם החלטות ברורות.</p>
-</div>
-</div>
-</div>
+<section>
+ <div class="wrap">
+  <h2 class="rv">מה תדע כל חודש</h2>
+  <div class="grid know" style="margin-top:36px">
+   <div class="k rv"><h3>כמה הרווחת באמת</h3><p class="muted">לא כמה מכרת ולא כמה נכנס לבנק. כמה נשאר לך בסוף.</p></div>
+   <div class="k rv"><h3>איפה הכסף שלך נמצא</h3><p class="muted">כל שקל מקבל כתובת, גם זה שלא רואים בחשבון.</p></div>
+   <div class="k rv"><h3>מה מחכה לך בחודשים הקרובים</h3><p class="muted">אם צפוי מחסור בעוד שלושה שבועות, תשמע על זה היום.</p></div>
+   <div class="k rv"><h3>מה בעסק מכניס כסף, ומה רק מעסיק אותך</h3><p class="muted">תדע במה כדאי להשקיע יותר, ומה צריך תיקון.</p></div>
+   <div class="k rv"><h3>שהמספרים נכונים</h3><p class="muted">בדיקה קבועה שתופסת טעויות ותשלומים כפולים בזמן.</p></div>
+   <div class="k rv"><h3>מה לעשות עכשיו</h3><p class="muted">פגישה חודשית שיוצאים ממנה עם החלטות ברורות.</p></div>
+  </div>
+ </div>
 </section>
 
-<section id="how" style="background: #123D2C; color: #FFFFFF; padding: 80px 6%">
-<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
-<h2 style="margin: 0; font-size: 36px; font-weight: 800; line-height: 1.2">איך זה עובד</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="font-size: 18px; font-weight: 800; color: #6FDC9A">שלב ראשון</div>
-<h3 style="margin: 0; font-size: 22px; font-weight: 700">שיחת היכרות</h3>
-<p style="margin: 0; color: #D5E6DB">מספרים לי מה מטריד אותך בכסף של העסק. ללא עלות וללא התחייבות.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="font-size: 18px; font-weight: 800; color: #6FDC9A">שלב שני</div>
-<h3 style="margin: 0; font-size: 22px; font-weight: 700">פגישה אישית</h3>
-<p style="margin: 0; color: #D5E6DB">יושבים יחד, אני לומד את העסק שלך ומסביר בדיוק מה תקבל.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="font-size: 18px; font-weight: 800; color: #6FDC9A">שלב שלישי</div>
-<h3 style="margin: 0; font-size: 22px; font-weight: 700">תמונת מצב ראשונה</h3>
-<p style="margin: 0; color: #D5E6DB">בפעם הראשונה רואים את העסק כמו שהוא, במספרים ברורים.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="font-size: 18px; font-weight: 800; color: #6FDC9A">שלב רביעי</div>
-<h3 style="margin: 0; font-size: 22px; font-weight: 700">ליווי חודשי</h3>
-<p style="margin: 0; color: #D5E6DB">כל חודש תמונה מעודכנת ופגישה על המספרים.</p>
-</div>
-</div>
-</div>
+<section id="how" class="how">
+ <div class="wrap">
+  <h2 class="rv">איך זה עובד</h2>
+  <div class="steps">
+   <div class="track" aria-hidden="true"><span></span></div>
+   <div class="step"><div class="num">1</div><h3>שיחת היכרות</h3><p>מספרים לי מה מטריד אותך בכסף של העסק. ללא עלות וללא התחייבות.</p></div>
+   <div class="step"><div class="num">2</div><h3>פגישה אישית</h3><p>יושבים יחד, אני לומד את העסק שלך ומסביר בדיוק מה תקבל.</p></div>
+   <div class="step"><div class="num">3</div><h3>תמונת מצב ראשונה</h3><p>בפעם הראשונה רואים את העסק כמו שהוא, במספרים ברורים.</p></div>
+   <div class="step"><div class="num">4</div><h3>ליווי חודשי</h3><p>כל חודש תמונה מעודכנת ופגישה על המספרים.</p></div>
+  </div>
+ </div>
 </section>
 
-<section style="padding: 80px 6%">
-<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
-<div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 14px">
-<h2 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.2">גם לעמותות</h2>
-<p style="margin: 0; color: #3D5145">בעמותה השאלה היא יציבות: האם התקציב מחזיק עד סוף השנה, ומתי צפוי פער בין ההוצאות לבין התרומות וההקצבות.</p>
-<ul style="margin: 0; padding-inline-start: 22px; color: #3D5145; display: flex; flex-direction: column; gap: 6px">
-<li>לדעת בכל רגע כמה נשאר בתקציב של כל פעילות</li>
-<li>לראות מראש חודשים שבהם יחסר כסף</li>
-<li>תמונה ברורה להנהלה ולוועד</li>
-</ul>
-</div>
-<div id="contact" style="flex: 1 1 380px; background: #EEF5EF; border-radius: 20px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
-<h2 style="margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2">מתחילים בשיחה</h2>
-<p style="margin: 0; color: #3D5145">שיחת היכרות קצרה וללא התחייבות. נבדוק יחד אם אפשר לעשות סדר בכסף של העסק שלך.</p>
-<a href="tel:0546977349" style="display: inline-block; background: #17794A; color: #FFFFFF; text-decoration: none; font-weight: 800; padding: 16px 24px; border-radius: 12px; font-size: 20px; text-align: center">חייגו: <span dir="ltr">054-697-7349</span></a>
-<a href="mailto:simcha91@gmail.com" style="font-weight: 700; text-align: center; padding: 12px" dir="ltr">simcha91@gmail.com</a>
-</div>
-</div>
+<section>
+ <div class="wrap split">
+  <div class="rv">
+   <h2 style="font-size:32px">גם לעמותות</h2>
+   <p class="muted" style="margin-top:14px">בעמותה השאלה היא יציבות: האם התקציב מחזיק עד סוף השנה, ומתי צפוי פער בין ההוצאות לבין התרומות וההקצבות.</p>
+   <ul class="checks muted">
+    <li><svg class="ic" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#17794A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>לדעת בכל רגע כמה נשאר בתקציב של כל פעילות</li>
+    <li><svg class="ic" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#17794A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>לראות מראש חודשים שבהם יחסר כסף</li>
+    <li><svg class="ic" viewBox="0 0 22 22"><path d="M4 11.5 L9 16 L18 6" stroke="#17794A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>תמונה ברורה להנהלה ולוועד</li>
+   </ul>
+  </div>
+  <div id="contact" class="contact rv">
+   <h2 style="font-size:28px">מתחילים בשיחה</h2>
+   <p class="muted">שיחת היכרות קצרה וללא התחייבות. נבדוק יחד אם אפשר לעשות סדר בכסף של העסק שלך.</p>
+   <a class="btn call" href="tel:0546977349">חייגו: <span dir="ltr">054-697-7349</span></a>
+   <a class="btn wa" href="https://wa.me/972546977349?text=%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A9%D7%9E%D7%97%D7%94%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%93%D7%A8%D7%9A%20%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%20%D7%AA%D7%96%D7%A8%D7%99%D7%9D%20%D7%91%D7%A9%D7%9C%D7%99%D7%98%D7%94.%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%AA%D7%90%D7%9D%20%D7%A9%D7%99%D7%97%D7%AA%20%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%AA." target="_blank" rel="noopener">שלחו הודעה בוואטסאפ</a>
+   <a href="mailto:simcha91@gmail.com" style="font-weight:700;text-align:center;padding:12px" dir="ltr">simcha91@gmail.com</a>
+  </div>
+ </div>
 </section>
 
-<footer style="border-top: 1px solid #DDE8E0; padding: 28px 6%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 16px; color: #3D5145">
-<div>תזרים בשליטה · שמחה ברכר · ניהול כספים לעסקים ולעמותות</div>
-<div>השירות אינו מחליף רואה חשבון או ייעוץ מס.</div>
+<div class="dock" id="dock">
+ <a class="d1" href="tel:0546977349">חיוג</a>
+ <a class="d2" href="https://wa.me/972546977349?text=%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A9%D7%9E%D7%97%D7%94%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%93%D7%A8%D7%9A%20%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%20%D7%AA%D7%96%D7%A8%D7%99%D7%9D%20%D7%91%D7%A9%D7%9C%D7%99%D7%98%D7%94.%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%AA%D7%90%D7%9D%20%D7%A9%D7%99%D7%97%D7%AA%20%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%AA." target="_blank" rel="noopener">וואטסאפ</a>
+</div>
+
+<footer>
+ <div>תזרים בשליטה · שמחה ברכר · ניהול כספים לעסקים ולעמותות</div>
+ <div>השירות אינו מחליף רואה חשבון או ייעוץ מס.</div>
 </footer>
 
-</div>
+<script>
+(function(){
+ var hdr=document.getElementById('top');
+ function onScroll(){hdr.classList.toggle('scrolled',window.scrollY>10);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+ var dock=document.getElementById('dock'),hero=document.querySelector('.hero'),contact=document.getElementById('contact');
+ function dockState(){var past=hero.getBoundingClientRect().bottom<0;var c=contact.getBoundingClientRect();var atContact=c.top<window.innerHeight-80&&c.bottom>0;dock.classList.toggle('show',past&&!atContact);}
+ window.addEventListener('scroll',dockState,{passive:true});dockState();
+
+ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce||!('IntersectionObserver' in window)){document.querySelectorAll('.step').forEach(function(s){s.classList.add('on')});return;}
+
+ // logo check redraws itself every few seconds
+ var brand=document.querySelector('.brand');
+ function draw(){brand.classList.remove('draw');void brand.offsetWidth;brand.classList.add('draw');}
+ draw();setInterval(function(){if(!document.hidden)draw();},3500);
+
+ // stagger groups
+ [['.hero .rv',120],['.pains .pain',90],['.compare .col',150],['.know .k',90]].forEach(function(g){
+  document.querySelectorAll(g[0]).forEach(function(el,i){el.style.setProperty('--d',(i*g[1])+'ms');});
+ });
+ document.querySelectorAll('.col').forEach(function(col){
+  col.querySelectorAll('li').forEach(function(li,i){li.style.setProperty('--d',(250+i*130)+'ms');li.querySelector('.ic').style.setProperty('--d',(250+i*130)+'ms');});
+ });
+ document.querySelectorAll('.checks li').forEach(function(li,i){li.style.setProperty('--d',(300+i*130)+'ms');li.querySelector('.ic').style.setProperty('--d',(300+i*130)+'ms');});
+ document.querySelector('.fc').classList.add('rv-side');
+
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -10% 0px',threshold:.15});
+ document.querySelectorAll('.rv,.rv-side,.uline,.fc').forEach(function(el){io.observe(el);});
+
+ // steps: track fills with scroll, circles light up
+ var steps=document.querySelector('.steps'),track=steps.querySelector('.track span'),items=steps.querySelectorAll('.step');
+ function stepProgress(){
+  var r=steps.getBoundingClientRect(),vh=window.innerHeight;
+  var p=Math.min(1,Math.max(0,(vh*0.8-r.top)/(r.height+vh*0.25)));
+  track.parentNode.parentNode.style.setProperty('--p',p);
+  track.style.setProperty('--p',p);
+  items.forEach(function(s,i){s.classList.toggle('on',p>=i/items.length+0.02);});
+ }
+ track.style.setProperty('--p',0);
+ window.addEventListener('scroll',stepProgress,{passive:true});window.addEventListener('resize',stepProgress);stepProgress();
+})();
+</script>
 </body>
 </html>
