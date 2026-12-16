@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>מכירות המכון – מיכל אקרמן</title>
+<link rel="icon" href="emblem.png">
+<link rel="apple-touch-icon" href="emblem.png">
+<link rel="preconnect" href="https://script.google.com">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#AC8617;--gold-dark:#86680F;--gold-soft:#F5EEDB;--ink:#2B2B2E;--muted:#6E6F74;--line:#E7E4DC;--bg:#FAF8F3;--card:#FFFFFF;--ok:#2E7D4F;--ok-soft:#E5F2EA;--warn:#B4531B;--warn-soft:#FDEEE3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font-family:"Assistant",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:16px}
+.hide{display:none!important}
+.welcome{max-width:1000px;margin:0 auto;padding:36px 20px 50px;text-align:center}
+.logo{width:min(360px,80%);display:block;margin:6px auto;mix-blend-mode:multiply}
+.rule{width:56px;height:2px;background:var(--gold);margin:16px auto}
+h1{font-weight:300;font-size:30px;margin:4px 0}
+.sub{color:var(--muted);font-size:17px;margin:0 0 22px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.name-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 10px;font-size:18px;font-weight:600;color:var(--ink)}
+.name-card:hover{border-color:var(--gold);box-shadow:0 4px 14px rgba(172,134,23,.15)}
+.name-card .ini{display:flex;width:42px;height:42px;border-radius:50%;margin:0 auto 8px;align-items:center;justify-content:center;background:var(--gold-soft);color:var(--gold-dark);font-weight:700}
+.mgr-link{margin-top:34px;background:none;border:none;color:var(--muted);text-decoration:underline;font-size:15px}
+.pin-wrap{max-width:360px;margin:0 auto;padding:44px 20px;text-align:center}
+.emblem{width:44px;display:block;margin:0 auto 12px;mix-blend-mode:multiply}
+.dots{display:flex;gap:14px;justify-content:center;margin:20px 0}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold)}
+.dot.full{background:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;direction:ltr}
+.pad button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 0;font-size:24px;font-weight:600;color:var(--ink)}
+.pad .ghost{background:transparent;border:none;font-size:16px;color:var(--muted)}
+.err{color:var(--warn);min-height:22px;font-size:15px}
+.appbar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:34px;mix-blend-mode:multiply}
+.brand .t{font-weight:600;font-size:18px}
+.brand .s{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button,.link-btn{background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--muted);font-size:15px}
+.tabs button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.link-btn:hover{border-color:var(--gold);color:var(--gold-dark)}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 18px 60px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:20px;font-weight:600;margin:0 0 4px}
+.cap{color:var(--muted);font-size:14px;margin:0 0 14px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;gap:4px}
+.seg button{flex:1;border:none;background:transparent;padding:10px 6px;border-radius:9px;font-size:16px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--gold-dark);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.field{margin-bottom:14px}
+.field>label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.field>label small{color:var(--muted);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px;font-size:15px;color:var(--ink)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.inp{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fff;color:var(--ink)}
+.inp:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.row2{grid-template-columns:1fr}}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 14px 2px;margin-bottom:14px}
+.save{width:100%;background:var(--gold);color:#fff;border:none;border-radius:13px;padding:15px;font-size:19px;font-weight:700}
+.save:hover{background:var(--gold-dark)}
+.save:disabled{opacity:.6;cursor:wait}
+.cancel{width:100%;background:none;border:none;color:var(--muted);margin-top:8px;font-size:15px;text-decoration:underline}
+.missing{color:var(--warn);font-size:14px;min-height:20px;margin-top:8px;text-align:center}
+.edit-flag{background:var(--gold-soft);color:var(--gold-dark);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tot div{background:var(--gold-soft);border-radius:13px;padding:11px 14px}
+.tot b{display:block;font-size:22px;font-weight:700}
+.tot span{font-size:14px;color:var(--muted)}
+.mini{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.mini button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-size:14px;color:var(--muted)}
+.mini button.on{border-color:var(--gold);color:var(--gold-dark);font-weight:600;background:var(--gold-soft)}
+.mini .cnt{display:inline-block;min-width:20px;border-radius:999px;background:var(--warn);color:#fff;font-size:12px;padding:0 6px;margin-right:4px}
+.list{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 13px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:#fff;text-align:right;width:100%;font:inherit;color:inherit}
+.item.click{cursor:pointer}
+.item.click:hover{border-color:var(--gold)}
+.item.late{border-color:#F0C3A3;background:var(--warn-soft)}
+.item .n{font-weight:600}
+.item .d{color:var(--muted);font-size:14px}
+.item .a{font-weight:700;text-align:left;white-space:nowrap}
+.item .p{color:var(--muted);font-size:13px;text-align:left}
+.item .acts{grid-column:1/-1;display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.item .acts button{font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;color:var(--ink)}
+.item .acts button:hover{border-color:var(--gold)}
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-right:6px;font-weight:600;background:#EEE;color:var(--muted)}
+.b-open{background:#FFF2E5;color:var(--warn)}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-late{background:var(--warn);color:#fff}
+.phone{direction:ltr;unicode-bidi:embed}
+.empty{color:var(--muted);font-size:15px;padding:8px 2px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;border-radius:999px;padding:12px 26px;font-size:17px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.loading{position:fixed;inset:0;background:rgba(250,248,243,.6);display:flex;align-items:center;justify-content:center;z-index:70;font-size:18px;color:var(--gold-dark)}
+
+/* ---- hero, motivation ---- */
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:18px}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.hero .card{position:relative;overflow:hidden}
+.greet{font-size:26px;font-weight:300;margin:0 0 6px}
+.greet b{font-weight:700;color:var(--gold-dark)}
+.wave{display:inline-block;animation:wave 1.6s ease-in-out 2;transform-origin:70% 70%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+.quote-box{min-height:58px;display:flex;align-items:center}
+.quote{font-size:21px;font-weight:600;color:var(--ink);opacity:0}
+.quote.in{animation:qin .7s ease forwards}
+@keyframes qin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.spark{position:absolute;left:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(172,134,23,.10),transparent 70%);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translate(18px,14px) scale(1.1)}}
+.prog .big{font-size:30px;font-weight:700}
+.prog .lbl{color:var(--muted);font-size:14px}
+.bar{height:12px;border-radius:999px;background:var(--gold-soft);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold),#D4AF37);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.prog .next{font-size:14px;color:var(--gold-dark);font-weight:600}
+/* ---- wizard ---- */
+.wz-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.wz-dots{display:flex;gap:6px}
+.wz-dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.3s}
+.wz-dots i.on{background:var(--gold);width:24px;border-radius:999px}
+.wz-dots i.done{background:var(--gold)}
+.wz-back{background:none;border:none;color:var(--muted);font-size:15px;padding:4px 0}
+.wz-sum{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin:6px 0 10px}
+.wz-sum button{border:none;background:var(--gold-soft);color:var(--gold-dark);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600}
+.wz-q{font-size:24px;font-weight:600;margin:4px 0 4px}
+.wz-h{color:var(--muted);font-size:15px;margin:0 0 16px}
+.wz-body{animation:slide .35s ease}
+@keyframes slide{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tiles.two-t{grid-template-columns:1fr 1fr}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:18px 10px;font-size:17px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s,border-color .2s,box-shadow .2s}
+.tile .ic{font-size:30px;line-height:1}
+.tile small{font-weight:400;color:var(--muted);font-size:13px}
+.tile:hover{border-color:var(--gold);box-shadow:0 6px 16px rgba(172,134,23,.14);transform:translateY(-2px)}
+.tile:active{transform:scale(.97)}
+.tile.on{border-color:var(--gold);background:var(--gold-soft)}
+.tile.big{padding:26px 12px;font-size:19px}
+.tile.big .ic{font-size:38px}
+.amt-wrap{position:relative}
+.amt-wrap .inp{font-size:34px;font-weight:700;padding:16px 50px 16px 16px;text-align:center}
+.amt-wrap span{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--muted)}
+.wz-next{margin-top:16px}
+.linkish{background:none;border:none;color:var(--gold-dark);text-decoration:underline;font-size:15px;padding:8px 0}
+.more{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+/* ---- celebration ---- */
+.party{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(250,248,243,.55);backdrop-filter:blur(2px)}
+.party canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.party .msg{position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 34px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.12);animation:pop .45s cubic-bezier(.2,1.4,.4,1);max-width:90vw}
+.party .msg .e{font-size:52px;line-height:1}
+.party .msg h3{font-size:28px;margin:10px 0 4px}
+.party .msg p{font-size:18px;color:var(--muted);margin:0}
+.party .msg .ms{margin-top:12px;font-weight:700;color:var(--gold-dark);font-size:18px}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.quote{opacity:1}}
+/* manager */
+.mbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.mbar h1{font-size:26px;margin:0}
+.mnav{display:flex;align-items:center;gap:8px}
+.mnav button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:16px}
+.mnav b{min-width:120px;text-align:center;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-right:4px solid var(--gold)}
+.kpi .l{color:var(--muted);font-size:14px}
+.kpi .v{font-size:27px;font-weight:700;margin:2px 0}
+.kpi .c{font-size:13px;color:var(--muted)}
+.up{color:var(--ok);font-weight:600}.down{color:var(--warn);font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;direction:ltr;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.1);border-radius:10px;padding:8px 12px;font-size:14px;white-space:nowrap;opacity:0;z-index:5}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--muted);margin:-4px 0 8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-left:6px;vertical-align:middle}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:right;color:var(--muted);font-weight:600;font-size:13px;border-bottom:1px solid var(--line);padding:8px 6px;white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid #F1EEE6;vertical-align:top}
+td.num,th.num{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.total td{font-weight:700;background:var(--gold-soft)}
+.note{font-size:13px;color:var(--muted)}
+.mgr-login{max-width:380px;margin:0 auto;padding:56px 20px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="loading" class="loading hide">רגע...</div>
+<div class="toast" id="toast"></div>
+
+<!-- בחירת שם -->
+<section id="s-names" class="hide">
+  <div class="welcome">
+    <img class="logo" src="logo.png" alt="מיכל אקרמן – קוסמטיקה ואסתטיקה רפואית">
+    <div class="rule"></div>
+    <h1>רישום מכירות</h1>
+    <p class="sub">בחרי את השם שלך כדי להתחיל</p>
+    <div class="names" id="names"></div>
+    <button class="mgr-link" onclick="go('s-mlogin')">כניסת מנהלים</button>
+  </div>
+</section>
+
+<!-- קוד אישי -->
+<section id="s-pin" class="hide">
+  <div class="pin-wrap">
+    <img class="emblem" src="emblem.png" alt="">
+    <h1 id="pin-hello">שלום</h1>
+    <p class="sub" style="margin:0">הקישי את הקוד האישי שלך</p>
+    <div class="dots" id="dots"></div>
+    <div class="err" id="pin-err"></div>
+    <div class="pad" id="pad"></div>
+  </div>
+</section>
+
+<!-- מסך עובדת -->
+<section id="s-app" class="hide">
+  <div class="appbar">
+    <div class="brand"><img src="emblem.png" alt=""><div><div class="t" id="hello"></div><div class="s" id="today"></div></div></div>
+    <div class="tabs" id="tabs"></div>
+    <button class="link-btn" onclick="logout()">יציאה</button>
+  </div>
+
+  <!-- לקוחות -->
+  <div class="wrap" id="t-cards">
+    <div class="hero">
+      <div class="card"><div class="spark"></div>
+        <div class="greet" id="greet"></div>
+        <div class="quote-box"><div class="quote" id="quote"></div></div>
+      </div>
+      <div class="card prog">
+        <div class="lbl">המכירות שלך החודש</div>
+        <div class="big" id="pg-sum">0 ₪</div>
+        <div class="bar"><i id="pg-bar"></i></div>
+        <div class="next" id="pg-next"></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card">
+      <div id="wiz"></div>
+      <div id="full" class="hide">
+        <h2 id="f-title">לקוחה חדשה</h2>
+        <p class="cap">כל לקוחה היא כרטיס אחד. אפשר לחזור לכרטיס ולעדכן אותו כשמשהו משתנה.</p>
+        <div id="f-edit" class="edit-flag hide"></div>
+        <div class="seg" id="f-stage"></div>
+        <div class="field"><label>תחום</label><div class="chips" id="f-niche"></div></div>
+        <div class="row2">
+          <div class="field"><label>שם הלקוחה</label><input class="inp" id="f-cust" autocomplete="off"></div>
+          <div class="field"><label>טלפון <small id="ph-note"></small></label><input class="inp phone" id="f-phone" inputmode="tel" autocomplete="off" placeholder="050-0000000"></div>
+        </div>
+        <div class="field"><label id="what-l">מה נמכר</label><input class="inp" id="f-what" autocomplete="off" placeholder="למשל: חבילת 6 טיפולי לייזר רגליים, או שם המוצר"></div>
+        <div class="field"><label id="amt-l">סכום העסקה המלא <small>(₪, כולל מע"מ)</small></label><input class="inp" id="f-amt" inputmode="decimal" autocomplete="off"></div>
+
+        <div id="closed-box" class="box">
+          <div class="row2">
+            <div class="field"><label>האם התחילה טיפול?</label><div class="chips" id="f-started"></div></div>
+            <div class="field"><label>האם שילמה?</label><div class="chips" id="f-paid"></div></div>
+          </div>
+          <div id="paid-box">
+            <div class="field"><label>איך שילמה</label><div class="chips" id="f-pay"></div></div>
+            <div class="field"><label>כמה שולם עד עכשיו <small>(₪)</small></label><input class="inp" id="f-paidAmt" inputmode="decimal" autocomplete="off"></div>
+          </div>
+          <div class="field" id="cdate-box"><label>תאריך הסגירה</label><input class="inp" id="f-cdate" type="date"></div>
+        </div>
+
+        <div id="open-box" class="box">
+          <div class="field"><label>מתי לחזור אליה? <small>(מה שסיכמת איתה)</small></label><input class="inp" id="f-follow" type="datetime-local"></div>
+        </div>
+
+        <div class="field"><label>לקוחה חדשה או חידוש</label><div class="chips" id="f-nc"></div></div>
+        <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="f-notes" autocomplete="off"></div>
+        <button class="save" id="f-save" onclick="saveCard()">שמירה</button>
+        <button class="cancel hide" id="f-cancel" onclick="resetCard()">ביטול העריכה, חזרה לרישום חדש</button>
+        <div class="missing" id="f-miss"></div>
+      </div>
+      </div>
+
+      <div class="card">
+        <h2>הלקוחות שלי</h2>
+        <p class="cap">רק את רואה את הרשימה הזאת. לחיצה על כרטיס פותחת אותו לעדכון.</p>
+        <div class="tot"><div><b id="my-sum">0 ₪</b><span>מכירות החודש</span></div><div><b id="my-cnt">0</b><span>עסקאות שנסגרו החודש</span></div></div>
+        <div class="mini" id="c-filter"></div>
+        <div class="list" id="c-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- פגישות -->
+  <div class="wrap hide" id="t-meets">
+    <div class="two">
+      <div class="card">
+        <h2>תיאום פגישה</h2>
+        <p class="cap">כל פגישה שתיאמת נרשמת כאן. אחרי הפגישה מעדכנים מה קרה.</p>
+        <div class="row2">
+          <div class="field"><label>שם הלקוחה</label><input class="inp" id="m-cust" autocomplete="off"></div>
+          <div class="field"><label>טלפון</label><input class="inp phone" id="m-phone" inputmode="tel" autocomplete="off" placeholder="050-0000000"></div>
+        </div>
+        <div class="field"><label>מועד הפגישה</label><input class="inp" id="m-when" type="datetime-local"></div>
+        <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="m-notes" autocomplete="off"></div>
+        <button class="save" onclick="saveMeet()">שמירת הפגישה</button>
+        <div class="missing" id="m-miss"></div>
+      </div>
+      <div class="card">
+        <h2>הפגישות שלי</h2>
+        <p class="cap">פגישה שעבר המועד שלה מסומנת בכתום, עד שתעדכני מה קרה.</p>
+        <div class="tot"><div><b id="mt-cnt">0</b><span>פגישות שתואמו החודש</span></div><div><b id="mt-closed">0</b><span>מתוכן נסגרה עסקה</span></div></div>
+        <div class="mini" id="m-filter"></div>
+        <div class="list" id="m-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- תלמידות -->
+  <div class="wrap hide" id="t-studs">
+    <div class="two">
+      <div class="card">
+        <h2>תלמידה שנרשמה</h2>
+        <p class="cap">רושמים כל תלמידה שסגרת לקורס של בית הספר.</p>
+        <div class="row2">
+          <div class="field"><label>שם התלמידה</label><input class="inp" id="s-name" autocomplete="off"></div>
+          <div class="field"><label>טלפון</label><input class="inp phone" id="s-phone" inputmode="tel" autocomplete="off" placeholder="050-0000000"></div>
+        </div>
+        <div class="field"><label>קורס</label><div class="chips" id="s-course"></div></div>
+        <div class="field"><label>תאריך הרישום</label><input class="inp" id="s-date" type="date"></div>
+        <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="s-notes" autocomplete="off"></div>
+        <button class="save" onclick="saveStud()">שמירת התלמידה</button>
+        <div class="missing" id="s-miss"></div>
+      </div>
+      <div class="card">
+        <h2>התלמידות שלי החודש</h2>
+        <div class="tot"><div><b id="st-cnt">0</b><span>תלמידות החודש</span></div><div><b id="st-last">–</b><span>הרישום האחרון</span></div></div>
+        <div class="list" id="s-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- כניסת מנהלים -->
+<section id="s-mlogin" class="hide">
+  <div class="mgr-login">
+    <img class="logo" style="width:260px" src="logo.png" alt="">
+    <div class="rule"></div>
+    <h1>מסך מנהלים</h1>
+    <p class="sub">כניסה עם הסיסמה המשותפת</p>
+    <input class="inp" type="password" id="mg-pass" style="text-align:center" onkeydown="if(event.key==='Enter')mgrIn()">
+    <button class="save" style="margin-top:12px" onclick="mgrIn()">כניסה</button>
+    <div class="err" id="mg-err"></div>
+    <button class="mgr-link" onclick="go('s-names')">חזרה לבחירת שם</button>
+  </div>
+</section>
+
+<!-- מסך מנהלים -->
+<section id="s-mgr" class="hide">
+  <div class="appbar">
+    <div class="brand"><img src="emblem.png" alt=""><div><div class="t">מכירות המכון</div><div class="s" id="mg-upd"></div></div></div>
+    <div class="tabs"><button class="link-btn" onclick="mgrLoad()">רענון</button><a class="link-btn" id="mg-sheet" href="#" target="_blank" style="text-decoration:none">לגיליון המלא</a><button class="link-btn" onclick="mgrOut()">יציאה</button></div>
+  </div>
+  <div class="wrap">
+    <div class="mbar"><h1>סיכום חודשי</h1><div class="mnav"><button onclick="shiftMonth(-1)" aria-label="החודש הקודם">→</button><b id="mg-month"></b><button onclick="shiftMonth(1)" aria-label="החודש הבא">←</button></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>מכירות לפי תחום</h2><p class="cap">עסקאות שנסגרו בחודש, סכום מלא כולל מע"מ</p><div class="chart" id="ch-niche"></div></div>
+      <div class="card"><h2>קצב המכירות מול החודש הקודם</h2><p class="cap">סכום מצטבר מתחילת החודש</p><div class="legend" id="lg-pace"></div><div class="chart" id="ch-pace"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px"><h2>לפי עובדת</h2><p class="cap">מכירות שנסגרו בחודש, הצעות שניתנו בחודש, והבונוס לפי מודל התגמול של כל עובדת. הבונוס נספר בחודש שבו העסקה נסגרה והלקוחה שילמה.</p><div class="scroll" id="tb-emp"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>פגישות שתואמו</h2><p class="cap">לפי מועד הפגישה, ופגישה בלי מועד לפי יום הרישום</p><div class="scroll" id="tb-meet"></div></div>
+      <div class="card"><h2>תלמידות בית הספר</h2><p class="cap">תלמידות שנרשמו בחודש לפי קורס</p><div class="scroll" id="tb-stud"></div></div>
+    </div>
+    <div class="card"><h2>הצעות פתוחות</h2><p class="cap">לקוחות שקיבלו הצעה ועוד לא סגרו. מועד שכבר עבר מסומן בכתום.</p><div class="scroll" id="tb-open"></div></div>
+  </div>
+</section>
+
+<script>
+let BOOT = {"staff": [], "niches": ["לייזר", "אפילציה", "טיפולי פנים", "הזרקות", "הורדת שומה", "בעיות עור (אדבטקס, פלזמה, פוטנזה)", "מוצרים"], "inj": "הזרקות", "pay": ["אשראי", "מזומן", "העברה בנקאית", "צ'קים", "כמה אמצעים יחד"], "nc": ["לקוחה חדשה", "חידוש (לקוחה קיימת)"], "meet": ["נקבעה", "הגיעה ולא סגרה", "לא הגיעה", "נסגרה עסקה"], "stage": {"open": "הצעה פתוחה", "closed": "סגרה", "lost": "לא מעוניינת"}, "courses": ["קורס הסרת נגעים", "אפילציה – פרפקט", "אפילציה – פיקס", "אפילציה – קוויק", "קורס קוסמטיקה"]};
+try { const b = JSON.parse(localStorage.getItem('salesBoot') || 'null'); if (b && b.staff && b.staff.length) BOOT = b; } catch (e) {}
+const START = /[?&]m=1/.test(location.search) ? 'mgr' : 'emp';
+let ME = null, PIN = '', CAPS = {}, DATA = {cards:[],meets:[],studs:[]}, F = {}, TRIED = false, CF = 'late', MF = 'open';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => Math.round(Number(n) || 0).toLocaleString('he-IL') + ' ₪';
+const pad2 = n => String(n).padStart(2, '0');
+const localISO = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const todayStr = () => localISO(new Date()).slice(0, 10);
+const curMonth = () => todayStr().slice(0, 7);
+const shortD = s => s ? Number(s.slice(8, 10)) + '.' + Number(s.slice(5, 7)) : '';
+const shortDT = s => s ? shortD(s) + (s.length > 10 ? ' ' + s.slice(11, 16) : '') : '';
+const num = v => Number(String(v || '').replace(/[^\d.]/g, '')) || 0;
+
+function go(id) {
+  ['s-names', 's-pin', 's-app', 's-mlogin', 's-mgr'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  window.scrollTo(0, 0);
+}
+function busy(on) { $('loading').classList.toggle('hide', !on); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2000); }
+const API = 'https://script.google.com/macros/s/AKfycbxi1YJdU9ZADVTQtwoBvuB9A-QPBnVomHgQ4OX2z_4-_RSV29bqHWDlCLvejwjaerPO/exec';
+function call(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  if (window.google && google.script && google.script.run) {
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null, args));
+  }
+  return fetch(API, {method: 'POST', credentials: 'omit', body: JSON.stringify({fn: fn, args: args})})
+    .then(r => r.json())
+    .then(d => { if (d.error) throw new Error(d.error); return d.result; });
+}
+function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^Error:\s*/, ''); }
+
+/* ---------- שמות וקוד ---------- */
+function drawNames() { $('names').innerHTML = !BOOT.staff.length ? '<div class="empty" style="grid-column:1/-1">טוען את הרשימה...</div>' : BOOT.staff.map((s, i) => '<button class="name-card" data-i="' + i + '"><span class="ini">' + esc(s.name.trim()[0]) + '</span>' + esc(s.name) + '</button>').join(''); }
+drawNames();
+// רענון רשימת העובדות והקורסים מהגיליון ברקע, ושמירה במחשב לפעם הבאה
+call('boot').then(b => {
+  if (!b || !b.staff || !b.staff.length) return;
+  const changed = JSON.stringify(b) !== JSON.stringify(BOOT);
+  try { localStorage.setItem('salesBoot', JSON.stringify(b)); } catch (e) {}
+  if (changed) { BOOT = b; drawNames(); try { drawCourse(); } catch (e) {} }
+}).catch(() => {});
+$('names').addEventListener('click', e => {
+  const b = e.target.closest('.name-card'); if (!b) return;
+  ME = BOOT.staff[b.dataset.i].name; PIN = ''; drawPin(); $('pin-err').textContent = '';
+  $('pin-hello').textContent = 'שלום, ' + ME.split(' ')[0]; go('s-pin');
+});
+$('pad').innerHTML = ['1','2','3','4','5','6','7','8','9','חזרה','0','מחיקה'].map(k => '<button' + (k.length > 1 ? ' class="ghost"' : '') + ' data-k="' + k + '">' + k + '</button>').join('');
+$('pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pinKey(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if ($('s-pin').classList.contains('hide')) return;
+  if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key === 'Backspace') pinKey('מחיקה');
+});
+function drawPin() { $('dots').innerHTML = [0,1,2,3].map(i => '<span class="dot' + (i < PIN.length ? ' full' : '') + '"></span>').join(''); }
+function pinKey(k) {
+  if (k === 'חזרה') { go('s-names'); return; }
+  if (k === 'מחיקה') { PIN = PIN.slice(0, -1); drawPin(); return; }
+  if (PIN.length < 4) PIN += k; drawPin();
+  if (PIN.length === 4) login();
+}
+/* הרשאות לפי תפקיד – כדי לפתוח את המסך מיד, בלי לחכות לשרת */
+const ROLE_CAPS = {
+  'מנהלת': {inj:1, meet:0, stud:0}, 'מכירות': {inj:1, meet:1, stud:0}, 'מזכירה ובית ספר': {inj:1, meet:1, stud:1},
+  'מזכירה': {inj:1, meet:1, stud:0}, 'מטפלת': {inj:0, meet:0, stud:0}, 'פרילנסרית': {inj:0, meet:0, stud:0}
+};
+let LOADING = false, SESSION = 0;
+function login() {
+  const st = BOOT.staff.find(s => s.name === ME) || {};
+  CAPS = ROLE_CAPS[st.role] || ROLE_CAPS['מטפלת'];
+  DATA = {cards:[], meets:[], studs:[]}; LOADING = true; Q.length = 0; failBar();
+  MILES = [];
+  const my = ++SESSION, who = ME, pin = PIN;
+  enterApp();
+  call('login', who, pin).then(r => {
+    if (my !== SESSION) return;
+    LOADING = false; CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); enterApp(true);
+  }).catch(e => {
+    if (my !== SESSION) return;
+    LOADING = false;
+    const m = errMsg(e);
+    if (/קוד/.test(m)) { SESSION++; Q.length = 0; failBar(); ME = who; PIN = ''; drawPin(); $('pin-err').textContent = m; go('s-pin'); }
+    else { drawAll(); toast('לא הצלחנו לטעון את הרשימה. בדקי את האינטרנט ונסי שוב.'); }
+  });
+}
+function logout() {
+  if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. לצאת בכל זאת? מה שלא נשמר יאבד.')) return;
+  SESSION++; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
+}
+
+/* ---------- שמירה ברקע ---------- */
+// כל שמירה נכנסת לתור ונשלחת לשרת ברקע, אחת אחרי השנייה. העובדת ממשיכה לעבוד בינתיים.
+const Q = []; let QRUN = false;
+function withPending(d) {
+  d = {cards: (d.cards || []).slice(), meets: (d.meets || []).slice(), studs: (d.studs || []).slice(), month: d.month, now: d.now};
+  Q.forEach(j => {
+    const list = d[j.list], o = Object.assign({}, j.view, {_pending: 1});
+    const i = j.obj.id ? list.findIndex(x => x.id === j.obj.id) : -1;
+    if (i >= 0) list[i] = o; else list.push(o);
+  });
+  return d;
+}
+function enqueue(fn, list, obj, view) {
+  Q.push({fn: fn, list: list, obj: obj, view: view});
+  DATA = withPending(DATA); drawAll(); runQ();
+}
+function runQ() {
+  if (QRUN || !Q.length) return;
+  QRUN = true; const my = SESSION, j = Q[0];
+  call(j.fn, ME, PIN, j.obj).then(d => {
+    QRUN = false; if (my !== SESSION) return;
+    Q.shift(); DATA = withPending(d); failBar(); drawAll(); runQ();
+  }).catch(e => {
+    QRUN = false; if (my !== SESSION) return;
+    failBar('השמירה של ' + (j.view.cust || j.view.name || '') + ' לא הצליחה (' + errMsg(e) + '). הנתונים לא נמחקו.');
+  });
+}
+function failBar(msg) {
+  let b = $('failbar');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'failbar';
+    b.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:80;background:#B3261E;color:#fff;padding:14px 16px;font-size:16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap';
+    document.body.appendChild(b);
+  }
+  if (!msg) { b.style.display = 'none'; return; }
+  b.innerHTML = '<span>' + esc(msg) + '</span><button style="background:#fff;color:#B3261E;border:0;border-radius:8px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer">לנסות שוב</button>';
+  b.querySelector('button').onclick = () => { failBar(); runQ(); };
+  b.style.display = 'flex';
+}
+window.addEventListener('beforeunload', e => { if (Q.length) { e.preventDefault(); e.returnValue = ''; } });
+const loadingRow = '<div class="empty">טוען את הרשימה שלך...</div>';
+const pendTag = '<span class="badge">שומר...</span>';
+
+/* ---------- מסך עובדת ---------- */
+function enterApp(keep) {
+  if (keep) { drawAll(); return; }
+  $('hello').textContent = 'שלום, ' + ME.split(' ')[0];
+  $('today').textContent = new Date().toLocaleDateString('he-IL', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const tabs = [['t-cards', 'לקוחות']];
+  if (CAPS.meet) tabs.push(['t-meets', 'פגישות שתיאמתי']);
+  if (CAPS.stud) tabs.push(['t-studs', 'תלמידות בית הספר']);
+  $('tabs').innerHTML = tabs.length > 1 ? tabs.map((t, i) => '<button data-t="' + t[0] + '"' + (i ? '' : ' class="on"') + '>' + t[1] + '</button>').join('') : '';
+  showTab('t-cards');
+  resetCard(); resetMeet(); resetStud(); setMiles(); wizReset(); hello(); startQuotes(); drawAll(); go('s-app');
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); });
+function showTab(t) {
+  ['t-cards', 't-meets', 't-studs'].forEach(x => $(x).classList.toggle('hide', x !== t));
+  $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+}
+function drawAll() { drawCards(); if (CAPS.meet) drawMeets(); if (CAPS.stud) drawStuds(); }
+
+function chips(el, arr, key, label) {
+  $(el).innerHTML = arr.map(v => '<button type="button" class="chip' + (F[key] === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(label ? label(v) : v) + '</button>').join('');
+}
+function bindChips(el, key, after) {
+  $(el).addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; F[key] = b.dataset.v; after ? after() : 0; renderCard(); });
+}
+
+const STG = BOOT.stage;
+function nichesFor() { return BOOT.niches.filter(n => CAPS.inj || n !== BOOT.inj); }
+function resetCard() {
+  if ($('full')) { $('full').classList.add('hide'); $('wiz').classList.remove('hide'); }
+  F = {stage: STG.closed, started: 'לא', paid: 'כן'}; TRIED = false;
+  ['f-cust', 'f-phone', 'f-what', 'f-amt', 'f-paidAmt', 'f-follow', 'f-notes'].forEach(i => $(i).value = '');
+  $('f-cdate').value = todayStr();
+  renderCard();
+}
+function renderCard() {
+  const edit = !!F.id;
+  $('f-title').textContent = edit ? 'עדכון כרטיס' : 'לקוחה חדשה';
+  $('f-edit').classList.toggle('hide', !edit);
+  if (edit) $('f-edit').textContent = 'את מעדכנת את הכרטיס של ' + F.cust0 + '. אחרי השמירה הכרטיס יתעדכן ברשימה.';
+  $('f-cancel').classList.toggle('hide', !edit);
+  const stages = edit ? [STG.closed, STG.open, STG.lost] : [STG.closed, STG.open];
+  const sl = {}; sl[STG.closed] = 'סגרה'; sl[STG.open] = 'הצעה, עוד לא סגרה'; sl[STG.lost] = 'לא מעוניינת';
+  $('f-stage').innerHTML = stages.map(s => '<button type="button" data-v="' + esc(s) + '"' + (F.stage === s ? ' class="on"' : '') + '>' + sl[s] + '</button>').join('');
+  chips('f-niche', nichesFor(), 'niche');
+  chips('f-started', ['כן', 'לא'], 'started');
+  chips('f-paid', ['כן', 'לא'], 'paid');
+  chips('f-pay', BOOT.pay, 'pay');
+  chips('f-nc', BOOT.nc, 'nc');
+  const closed = F.stage === STG.closed, open = F.stage === STG.open;
+  $('closed-box').classList.toggle('hide', !closed);
+  $('paid-box').classList.toggle('hide', F.paid !== 'כן');
+  $('cdate-box').classList.toggle('hide', edit);
+  $('open-box').classList.toggle('hide', !open);
+  $('what-l').textContent = open ? 'מה הוצע לה' : 'מה נמכר';
+  $('amt-l').innerHTML = (open ? 'סכום ההצעה' : 'סכום העסקה המלא') + ' <small>(₪, כולל מע"מ)</small>';
+  $('ph-note').textContent = open ? '(חובה בהצעה, כדי לחזור אליה)' : '';
+  $('f-save').textContent = edit ? 'שמירת העדכון' : (open ? 'שמירת ההצעה' : 'שמירת המכירה');
+  if (TRIED) missCard();
+}
+$('f-stage').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.stage = b.dataset.v; renderCard(); });
+bindChips('f-niche', 'niche'); bindChips('f-started', 'started'); bindChips('f-paid', 'paid'); bindChips('f-pay', 'pay'); bindChips('f-nc', 'nc');
+['f-cust', 'f-phone', 'f-amt', 'f-paidAmt', 'f-follow'].forEach(i => $(i).addEventListener('input', () => { if (TRIED) missCard(); }));
+function missCard() {
+  const m = [];
+  if (!F.niche) m.push('תחום');
+  if (!$('f-cust').value.trim()) m.push('שם הלקוחה');
+  if (F.stage === STG.open && !$('f-phone').value.trim()) m.push('טלפון');
+  if (!num($('f-amt').value)) m.push('סכום');
+  if (F.stage === STG.closed && F.paid === 'כן' && !F.pay) m.push('איך שילמה');
+  if (F.stage === STG.open && !$('f-follow').value) m.push('מתי לחזור אליה');
+  if (!F.nc) m.push('לקוחה חדשה או חידוש');
+  $('f-miss').textContent = m.length ? 'חסר: ' + m.join(', ') : '';
+  return m;
+}
+function saveCard() {
+  TRIED = true; if (missCard().length) return;
+  const c = {
+    id: F.id || '', stage: F.stage, niche: F.niche, cust: $('f-cust').value.trim(), phone: $('f-phone').value.trim(),
+    what: $('f-what').value.trim(), amount: num($('f-amt').value), started: F.started, paid: F.paid, pay: F.pay || '',
+    paidAmt: num($('f-paidAmt').value), nc: F.nc, follow: $('f-follow').value, closeDate: $('f-cdate').value, notes: $('f-notes').value.trim()
+  };
+  if (c.stage === STG.closed && c.paid === 'כן' && !c.paidAmt) c.paidAmt = c.amount;
+  const old = c.id ? (DATA.cards.find(x => x.id === c.id) || {}) : {};
+  const nowS = localISO(new Date());
+  const view = Object.assign({}, old, c, {
+    closeDate: c.stage === STG.closed ? (old.closeDate || c.closeDate || todayStr()) : (old.closeDate || ''),
+    created: old.created || nowS, updated: nowS
+  });
+  toast(F.id ? 'הכרטיס עודכן ✓' : (c.stage === STG.open ? 'ההצעה נשמרה ✓' : 'המכירה נשמרה ✓'));
+  resetCard(); enqueue('saveCard', 'cards', c, view);
+}
+function editCard(id) {
+  const c = DATA.cards.find(x => x.id === id); if (!c) return;
+  if (c._pending) { toast('הכרטיס עוד נשמר, רגע אחד'); return; }
+  $('full').classList.remove('hide'); $('wiz').classList.add('hide');
+  F = {id: c.id, cust0: c.cust, stage: c.stage, niche: c.niche, started: c.started || 'לא', paid: c.paid || 'לא', pay: c.pay, nc: c.nc}; TRIED = false;
+  if (!nichesFor().includes(F.niche)) F.niche = '';
+  $('f-cust').value = c.cust; $('f-phone').value = c.phone; $('f-what').value = c.what; $('f-amt').value = c.amount || '';
+  $('f-paidAmt').value = c.paidAmt || ''; $('f-follow').value = c.follow ? c.follow.slice(0, 16) : ''; $('f-notes').value = c.notes;
+  renderCard(); $('f-miss').textContent = '';
+  showTab('t-cards'); window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function isLate(c) { return c.stage === STG.open && c.follow && c.follow <= localISO(new Date()); }
+function drawCards() {
+  drawHero();
+  const cur = curMonth(), cs = DATA.cards || [];
+  const sold = cs.filter(c => c.stage === STG.closed && (c.closeDate || '').slice(0, 7) === cur);
+  $('my-sum').textContent = money(sold.reduce((a, c) => a + Number(c.amount || 0), 0));
+  $('my-cnt').textContent = sold.length;
+  const late = cs.filter(isLate), open = cs.filter(c => c.stage === STG.open);
+  const F2 = [['late', 'לחזור אליהן', late.length], ['open', 'הצעות פתוחות', 0], ['sold', 'נמכרו החודש', 0], ['all', 'הכול', 0]];
+  $('c-filter').innerHTML = F2.map(f => '<button data-f="' + f[0] + '"' + (CF === f[0] ? ' class="on"' : '') + '>' + (f[2] ? '<span class="cnt">' + f[2] + '</span>' : '') + f[1] + '</button>').join('');
+  let list = CF === 'late' ? late : CF === 'open' ? open : CF === 'sold' ? sold : cs;
+  list = list.slice().sort((a, b) => CF === 'late' || CF === 'open' ? String(a.follow).localeCompare(String(b.follow)) : String(b.updated).localeCompare(String(a.updated)));
+  if (!list.length && LOADING) { $('c-list').innerHTML = loadingRow; return; }
+  if (!list.length) { $('c-list').innerHTML = '<div class="empty">' + (CF === 'late' ? 'אין כרגע לקוחות שצריך לחזור אליהן.' : 'אין כרטיסים להצגה.') + '</div>'; return; }
+  $('c-list').innerHTML = list.map(c => {
+    let badge = '';
+    if (c.stage === STG.open) badge = isLate(c) ? '<span class="badge b-late">לחזור אליה</span>' : '<span class="badge b-open">הצעה</span>';
+    else if (c.stage === STG.lost) badge = '<span class="badge">לא מעוניינת</span>';
+    else badge = '<span class="badge b-ok">סגרה</span>' + (c.started === 'כן' ? '<span class="badge b-ok">התחילה טיפול</span>' : '');
+    if (c._pending) badge += pendTag;
+    const sub = c.stage === STG.open ? (c.follow ? 'לחזור: ' + shortDT(c.follow) : '') : (c.stage === STG.closed ? (c.paid === 'כן' ? 'שולם ' + money(c.paidAmt) + (c.pay ? ' · ' + esc(c.pay) : '') : 'עוד לא שילמה') : '');
+    return '<button class="item click' + (isLate(c) ? ' late' : '') + '" data-id="' + esc(c.id) + '"><div class="n">' + esc(c.cust) + badge + '</div><div class="a">' + money(c.amount) + '</div><div class="d">' + esc(c.niche) + (c.what ? ' · ' + esc(c.what) : '') + (c.phone ? ' · <span class="phone">' + esc(c.phone) + '</span>' : '') + '</div><div class="p">' + sub + '</div></button>';
+  }).join('');
+}
+$('c-filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CF = b.dataset.f; drawCards(); } });
+$('c-list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) editCard(b.dataset.id); });
+
+
+/* ---------- חיזוקים ומוטיבציה ---------- */
+const first = () => (ME || '').split(' ')[0];
+const QUOTES = [
+  'תודה שאת חלק מהצוות שלנו 💛',
+  'את אלופה, {n}! ממשיכים ככה 💪',
+  'כל לקוחה שיוצאת מרוצה, זה בזכותך',
+  'עוד מכירה קטנה, עוד צעד גדול 🚀',
+  'המקצועיות שלך מורגשת בכל טיפול ✨',
+  'הלקוחות חוזרות בגלל היחס שלך',
+  'כל הכבוד על ההשקעה, רואים את זה 👏',
+  'את עושה עבודה מדהימה, {n}',
+  'תודה על כל רישום, זה עוזר לכולנו לצמוח 🌱',
+  'בהצלחה היום! אנחנו מאמינים בך ⭐',
+  'כל "כן" של לקוחה מתחיל בשיחה טובה שלך',
+  'היום הוא יום מצוין להצליח ☀️',
+  'החיוך שלך מוכר יותר מכל מבצע 😊',
+  'עוד יום של עשייה טובה, תודה {n} 🙏'
+];
+const PRAISE = ['את אלופה!', 'כל הכבוד!', 'יש!! איזו מכירה!', 'וואו, מעולה!', 'תותחית!', 'ככה עושים את זה!', 'יופי של עבודה!'];
+// היעדים מגיעים מהשרת רק אחרי קוד נכון
+let MILES = [];
+function setMiles() {}
+let QT = null, QI = 0;
+function hello() {
+  const h = new Date().getHours();
+  const g = h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
+  $('greet').innerHTML = g + ', <b>' + esc(first()) + '</b> <span class="wave">👋</span>';
+}
+function startQuotes() {
+  clearInterval(QT); QI = Math.floor(Math.random() * QUOTES.length);
+  const show = () => { const el = $('quote'); el.classList.remove('in'); void el.offsetWidth; el.textContent = QUOTES[QI++ % QUOTES.length].replace('{n}', first()); el.classList.add('in'); };
+  show(); QT = setInterval(show, 7000);
+}
+function monthSum() {
+  const cur = curMonth();
+  const sold = (DATA.cards || []).filter(c => c.stage === STG.closed && (c.closeDate || '').slice(0, 7) === cur);
+  return {sum: sold.reduce((a, c) => a + Number(c.amount || 0), 0), n: sold.length};
+}
+function drawHero() {
+  if (!MILES.length) { const m0 = monthSum(); $('pg-sum').textContent = money(m0.sum); $('pg-bar').style.width = '0%'; $('pg-next').textContent = 'טוען...'; return; }
+  const m = monthSum(), next = MILES.find(x => x > m.sum) || MILES[MILES.length - 1], prev = [0].concat(MILES).filter(x => x <= m.sum).pop() || 0;
+  $('pg-sum').textContent = money(m.sum);
+  const pct = Math.min(100, Math.round((m.sum - prev) / Math.max(1, next - prev) * 100));
+  requestAnimationFrame(() => { $('pg-bar').style.width = (m.sum ? Math.max(4, pct) : 0) + '%'; });
+  $('pg-next').textContent = LOADING ? 'טוען...' : m.sum >= MILES[MILES.length - 1] ? 'מדהים! שיא של החודש 🏆'
+    : (m.n ? m.n + (m.n === 1 ? ' עסקה' : ' עסקאות') + ' החודש · ' : '') + 'עוד ' + money(next - m.sum) + ' ותגיעי ל־' + money(next) + ' 🎯';
+}
+
+/* ---------- חגיגה אחרי שמירה ---------- */
+function celebrate(icon, title, text, extra) {
+  const d = document.createElement('div'); d.className = 'party';
+  d.innerHTML = '<canvas></canvas><div class="msg"><div class="e">' + icon + '</div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (extra ? '<div class="ms">' + esc(extra) + '</div>' : '') + '</div>';
+  document.body.appendChild(d);
+  const close = () => { if (d.parentNode) d.parentNode.removeChild(d); };
+  d.onclick = close; setTimeout(close, extra ? 3400 : 2400);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = d.querySelector('canvas'), cx = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const cols = ['#AC8617', '#D4AF37', '#F5EEDB', '#2E7D4F', '#E8C66A', '#ffffff'];
+  const P = Array.from({length: 110}, () => ({x: W / 2 + (Math.random() - .5) * 120, y: H / 2, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, s: (Math.random() - .5) * .3}));
+  const t0 = performance.now();
+  (function f(t) {
+    if (!d.parentNode || t - t0 > 2600) return;
+    cx.clearRect(0, 0, W, H);
+    P.forEach(p => { p.vy += .32; p.x += p.vx; p.y += p.vy; p.a += p.s; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); });
+    requestAnimationFrame(f);
+  })(t0);
+}
+
+/* ---------- רישום מהיר, שלב אחרי שלב ---------- */
+const NICON = {'לייזר': '✨', 'אפילציה': '🌿', 'טיפולי פנים': '🌸', 'הזרקות': '💉', 'הורדת שומה': '🔬', 'בעיות עור (אדבטקס, פלזמה, פוטנזה)': '💫', 'מוצרים': '🛍️'};
+const NSHORT = {'בעיות עור (אדבטקס, פלזמה, פוטנזה)': 'בעיות עור'};
+const PICON = {'אשראי': '💳', 'מזומן': '💵', 'העברה בנקאית': '🏦', "צ'קים": '📝', 'כמה אמצעים יחד': '🔀'};
+let W = {}, WS = 0;
+function wizReset() { W = {cdate: todayStr(), started: 'לא'}; WS = 0; drawWiz(); }
+function wizSteps() { return ['stage', 'niche', 'who', 'amt', W.stage === STG.open ? 'follow' : 'pay', 'nc']; }
+function wizGo(i) { WS = Math.max(0, Math.min(i, wizSteps().length - 1)); drawWiz(); }
+function wizNext() { wizGo(WS + 1); }
+function plusDays(n, h) { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h || 10, 0, 0, 0); return localISO(d); }
+function drawWiz() {
+  const steps = wizSteps(), st = steps[WS], open = W.stage === STG.open;
+  const sum = [];
+  if (W.stage) sum.push([0, open ? 'הצעה' : 'סגרה']);
+  if (W.niche) sum.push([1, NSHORT[W.niche] || W.niche]);
+  if (W.cust) sum.push([2, W.cust]);
+  if (W.amount) sum.push([3, money(W.amount)]);
+  if (!open && W.paid) sum.push([4, W.paid === 'כן' ? W.pay : 'עוד לא שילמה']);
+  if (open && W.follow) sum.push([4, 'לחזור ' + shortDT(W.follow)]);
+  let h = '<div class="wz-top"><div class="wz-dots">' + steps.map((x, i) => '<i class="' + (i === WS ? 'on' : i < WS ? 'done' : '') + '"></i>').join('') + '</div>'
+    + (WS ? '<button class="wz-back" onclick="wizGo(WS-1)">→ חזרה</button>' : '<span></span>') + '</div>'
+    + '<div class="wz-sum">' + sum.filter(x => x[0] < WS).map(x => '<button onclick="wizGo(' + x[0] + ')">' + esc(x[1]) + '</button>').join('') + '</div><div class="wz-body">';
+  if (st === 'stage') {
+    h += '<div class="wz-q">רישום חדש</div><p class="wz-h">מה קרה עם הלקוחה?</p><div class="tiles two-t">'
+      + '<button class="tile big" onclick="W.stage=STG.closed;wizNext()"><span class="ic">💰</span>סגרה עסקה<small>קנתה טיפול או מוצר</small></button>'
+      + '<button class="tile big" onclick="W.stage=STG.open;wizNext()"><span class="ic">🗓️</span>נתתי הצעה<small>עוד חושבת, צריך לחזור אליה</small></button></div>';
+  } else if (st === 'niche') {
+    h += '<div class="wz-q">באיזה תחום?</div><p class="wz-h">לחיצה אחת ומתקדמים</p><div class="tiles">'
+      + nichesFor().map(n => '<button class="tile' + (W.niche === n ? ' on' : '') + '" data-n="' + esc(n) + '"><span class="ic">' + (NICON[n] || '•') + '</span>' + esc(NSHORT[n] || n) + '</button>').join('') + '</div>';
+  } else if (st === 'who') {
+    h += '<div class="wz-q">מי הלקוחה?</div><p class="wz-h">' + (open ? 'הטלפון חובה, כדי שנוכל לחזור אליה' : 'השם מספיק. טלפון ומה נמכר עוזרים, אבל לא חובה') + '</p>'
+      + '<div class="field"><input class="inp" id="w-cust" placeholder="שם הלקוחה" autocomplete="off" value="' + esc(W.cust || '') + '"></div>'
+      + '<div class="field"><input class="inp phone" id="w-phone" inputmode="tel" placeholder="טלפון' + (open ? '' : ' (לא חובה)') + '" autocomplete="off" value="' + esc(W.phone || '') + '"></div>'
+      + '<div class="field"><input class="inp" id="w-what" placeholder="' + (open ? 'מה הצעת לה? (לא חובה)' : 'מה נמכר? (לא חובה)') + '" autocomplete="off" value="' + esc(W.what || '') + '"></div>'
+      + '<button class="save wz-next" onclick="wizWho()">המשך</button><div class="missing" id="w-miss"></div>';
+  } else if (st === 'amt') {
+    h += '<div class="wz-q">' + (open ? 'על כמה ההצעה?' : 'על כמה העסקה?') + '</div>' + '<p class="wz-h">הסכום המלא, כולל מע"מ</p>'
+      + '<div class="amt-wrap"><input class="inp" id="w-amt" inputmode="decimal" autocomplete="off" value="' + (W.amount || '') + '"><span>₪</span></div>'
+      + '<button class="save wz-next" onclick="wizAmt()">המשך</button><div class="missing" id="w-miss"></div>';
+  } else if (st === 'pay') {
+    h += '<div class="wz-q">איך שילמה?</div><p class="wz-h">לחיצה על אמצעי התשלום</p><div class="tiles">'
+      + BOOT.pay.map(x => '<button class="tile' + (W.pay === x && W.paid === 'כן' ? ' on' : '') + '" data-p="' + esc(x) + '"><span class="ic">' + (PICON[x] || '💳') + '</span>' + esc(x) + '</button>').join('')
+      + '<button class="tile' + (W.paid === 'לא' ? ' on' : '') + '" data-p=""><span class="ic">⏳</span>עוד לא שילמה</button></div>'
+      + '<div class="more"><button class="linkish" onclick="$(\'w-part\').classList.toggle(\'hide\')">שילמה רק חלק מהסכום?</button>'
+      + '<div id="w-part" class="field' + (W.paidAmt && W.paidAmt !== W.amount ? '' : ' hide') + '"><input class="inp" id="w-paidAmt" inputmode="decimal" placeholder="כמה שולם עד עכשיו (₪)" value="' + (W.paidAmt && W.paidAmt !== W.amount ? W.paidAmt : '') + '"></div></div>';
+  } else if (st === 'follow') {
+    const q = [['מחר', plusDays(1)], ['בעוד יומיים', plusDays(2)], ['בעוד 3 ימים', plusDays(3)], ['בעוד שבוע', plusDays(7)], ['בעוד שבועיים', plusDays(14)]];
+    h += '<div class="wz-q">מתי לחזור אליה?</div><p class="wz-h">מה שסיכמת איתה. נזכיר לך ברשימה בצד</p><div class="tiles">'
+      + q.map(x => '<button class="tile" data-f="' + x[1] + '"><span class="ic">⏰</span>' + x[0] + '<small>' + shortD(x[1]) + ' · 10:00</small></button>').join('') + '</div>'
+      + '<div class="more"><label class="wz-h" style="display:block;margin-bottom:6px">או תאריך ושעה מדויקים:</label><input class="inp" id="w-follow" type="datetime-local" value="' + esc(W.follow || '') + '">'
+      + '<button class="save wz-next" onclick="wizFollow()">המשך</button><div class="missing" id="w-miss"></div></div>';
+  } else if (st === 'nc') {
+    h += '<div class="wz-q">לקוחה חדשה או חוזרת?</div><p class="wz-h">לחיצה, והרישום נשמר ✔</p><div class="tiles two-t">'
+      + '<button class="tile big" data-nc="0"><span class="ic">🌟</span>לקוחה חדשה</button>'
+      + '<button class="tile big" data-nc="1"><span class="ic">🔁</span>לקוחה חוזרת<small>חידוש</small></button></div>'
+      + '<div class="more"><button class="linkish" onclick="$(\'w-more\').classList.toggle(\'hide\')">+ עוד פרטים (לא חובה)</button><div id="w-more" class="hide">'
+      + (open ? '' : '<div class="field"><label>התחילה טיפול?</label><div class="chips" id="w-started">' + ['כן', 'לא'].map(v => '<button type="button" class="chip' + (W.started === v ? ' on' : '') + '" data-v="' + v + '">' + v + '</button>').join('') + '</div></div>'
+        + '<div class="field"><label>תאריך הסגירה</label><input class="inp" id="w-cdate" type="date" value="' + esc(W.cdate) + '"></div>')
+      + '<div class="field"><label>הערות</label><input class="inp" id="w-notes" autocomplete="off" value="' + esc(W.notes || '') + '"></div></div></div>';
+  }
+  h += '</div>';
+  $('wiz').innerHTML = h;
+  const f = $('wiz').querySelector('input:not([type=date]):not([type=datetime-local])');
+  if (f && (st === 'who' || st === 'amt')) setTimeout(() => f.focus(), 60);
+}
+$('wiz').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.n !== undefined) { W.niche = b.dataset.n; wizNext(); }
+  else if (b.dataset.p !== undefined) {
+    if (b.dataset.p) { W.paid = 'כן'; W.pay = b.dataset.p; } else { W.paid = 'לא'; W.pay = ''; }
+    const pa = $('w-paidAmt') ? num($('w-paidAmt').value) : 0; W.paidAmt = W.paid === 'כן' ? (pa || W.amount) : 0; wizNext();
+  }
+  else if (b.dataset.f !== undefined) { W.follow = b.dataset.f; wizNext(); }
+  else if (b.dataset.v !== undefined && b.closest('#w-started')) { W.started = b.dataset.v; b.parentNode.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); }
+  else if (b.dataset.nc !== undefined) { W.nc = BOOT.nc[Number(b.dataset.nc)]; wizSave(); }
+});
+$('wiz').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const id = e.target.id;
+  if (id === 'w-cust' || id === 'w-phone' || id === 'w-what') wizWho();
+  else if (id === 'w-amt') wizAmt();
+  else if (id === 'w-follow') wizFollow();
+});
+function wizWho() {
+  W.cust = $('w-cust').value.trim(); W.phone = $('w-phone').value.trim(); W.what = $('w-what').value.trim();
+  if (!W.cust) { $('w-miss').textContent = 'צריך לכתוב את שם הלקוחה'; $('w-cust').focus(); return; }
+  if (W.stage === STG.open && !W.phone) { $('w-miss').textContent = 'בהצעה צריך טלפון, כדי לחזור אליה'; $('w-phone').focus(); return; }
+  wizNext();
+}
+function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; } W.amount = a; wizNext(); }
+function wizFollow() { const v = $('w-follow').value; if (!v) { $('w-miss').textContent = 'בחרי מתי לחזור אליה'; return; } W.follow = v; wizNext(); }
+function wizSave() {
+  if ($('w-notes')) W.notes = $('w-notes').value.trim();
+  if ($('w-cdate') && $('w-cdate').value) W.cdate = $('w-cdate').value;
+  const open = W.stage === STG.open;
+  const c = {id: '', stage: W.stage, niche: W.niche, cust: W.cust, phone: W.phone || '', what: W.what || '', amount: W.amount,
+    started: open ? 'לא' : (W.started || 'לא'), paid: open ? 'לא' : (W.paid || 'לא'), pay: open ? '' : (W.pay || ''),
+    paidAmt: open ? 0 : (W.paidAmt || 0), nc: W.nc, follow: open ? W.follow : '', closeDate: open ? '' : W.cdate, notes: W.notes || ''};
+  const nowS = localISO(new Date());
+  const before = monthSum().sum;
+  enqueue('saveCard', 'cards', c, Object.assign({}, c, {closeDate: c.closeDate, created: nowS, updated: nowS}));
+  const after = monthSum().sum, crossed = MILES.filter(x => before < x && after >= x).pop();
+  if (open) celebrate('🗓️', 'ההצעה נשמרה', 'נזכיר לך לחזור אל ' + c.cust + ' ב־' + shortDT(c.follow));
+  else celebrate('🎉', PRAISE[Math.floor(Math.random() * PRAISE.length)], 'המכירה ל' + c.cust + ' נרשמה, ' + money(c.amount), crossed ? 'עברת את ' + money(crossed) + ' החודש! 🏆' : '');
+  wizReset();
+}
+
+/* ---------- פגישות ---------- */
+function resetMeet() { ['m-cust', 'm-phone', 'm-when', 'm-notes'].forEach(i => $(i).value = ''); $('m-miss').textContent = ''; }
+function saveMeet() {
+  const m = {cust: $('m-cust').value.trim(), phone: $('m-phone').value.trim(), when: $('m-when').value, notes: $('m-notes').value.trim(), status: BOOT.meet[0]};
+  const miss = []; if (!m.cust) miss.push('שם הלקוחה'); if (!m.phone) miss.push('טלפון'); if (!m.when) miss.push('מועד הפגישה');
+  if (miss.length) { $('m-miss').textContent = 'חסר: ' + miss.join(', '); return; }
+  const nowS = localISO(new Date());
+  toast('הפגישה נשמרה ✓'); resetMeet();
+  enqueue('saveMeeting', 'meets', m, Object.assign({}, m, {id: '', created: nowS, updated: nowS}));
+}
+function meetStatus(id, st) {
+  const m = DATA.meets.find(x => x.id === id); if (!m) return;
+  if (m._pending) { toast('הפגישה עוד נשמרת, רגע אחד'); return; }
+  const o = Object.assign({}, m, {status: st}); delete o._pending;
+  toast('עודכן ✓');
+  enqueue('saveMeeting', 'meets', o, Object.assign({}, o, {updated: localISO(new Date())}));
+}
+function drawMeets() {
+  const cur = curMonth(), ms = DATA.meets || [], nowS = localISO(new Date());
+  const mon = ms.filter(m => (m.when || m.created || '').slice(0, 7) === cur);
+  $('mt-cnt').textContent = mon.length;
+  $('mt-closed').textContent = mon.filter(m => m.status === BOOT.meet[3]).length;
+  const pend = ms.filter(m => m.status === BOOT.meet[0]);
+  const lateN = pend.filter(m => m.when && m.when <= nowS).length;
+  const FL = [['open', 'ממתינות לעדכון', lateN], ['month', 'כל הפגישות של החודש', 0]];
+  $('m-filter').innerHTML = FL.map(f => '<button data-f="' + f[0] + '"' + (MF === f[0] ? ' class="on"' : '') + '>' + (f[2] ? '<span class="cnt">' + f[2] + '</span>' : '') + f[1] + '</button>').join('');
+  const list = (MF === 'open' ? pend : mon).slice().sort((a, b) => String(a.when).localeCompare(String(b.when)));
+  if (!list.length) { $('m-list').innerHTML = LOADING ? loadingRow : '<div class="empty">אין פגישות להצגה.</div>'; return; }
+  $('m-list').innerHTML = list.map(m => {
+    const late = m.status === BOOT.meet[0] && m.when && m.when <= nowS;
+    const badge = m.status === BOOT.meet[0] ? (late ? '<span class="badge b-late">לעדכן מה קרה</span>' : '<span class="badge b-open">נקבעה</span>') : '<span class="badge' + (m.status === BOOT.meet[3] ? ' b-ok' : '') + '">' + esc(m.status) + '</span>';
+    const acts = m._pending ? pendTag : BOOT.meet.slice(1).map(s => '<button data-id="' + esc(m.id) + '" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('');
+    return '<div class="item' + (late ? ' late' : '') + '"><div class="n">' + esc(m.cust) + badge + '</div><div class="a">' + shortDT(m.when) + '</div><div class="d"><span class="phone">' + esc(m.phone) + '</span>' + (m.notes ? ' · ' + esc(m.notes) : '') + '</div><div></div><div class="acts">' + acts + '</div></div>';
+  }).join('');
+}
+$('m-filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MF = b.dataset.f; drawMeets(); } });
+$('m-list').addEventListener('click', e => { const b = e.target.closest('.acts button'); if (b) meetStatus(b.dataset.id, b.dataset.s); });
+
+/* ---------- תלמידות ---------- */
+let SF = {};
+function resetStud() { SF = {}; ['s-name', 's-phone', 's-notes'].forEach(i => $(i).value = ''); $('s-date').value = todayStr(); drawCourse(); $('s-miss').textContent = ''; }
+function drawCourse() { $('s-course').innerHTML = BOOT.courses.map(v => '<button type="button" class="chip' + (SF.course === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join(''); }
+$('s-course').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { SF.course = b.dataset.v; drawCourse(); } });
+function saveStud() {
+  const x = {name: $('s-name').value.trim(), phone: $('s-phone').value.trim(), course: SF.course, date: $('s-date').value, notes: $('s-notes').value.trim()};
+  const miss = []; if (!x.name) miss.push('שם התלמידה'); if (!x.course) miss.push('קורס');
+  if (miss.length) { $('s-miss').textContent = 'חסר: ' + miss.join(', '); return; }
+  toast('התלמידה נשמרה ✓'); resetStud();
+  enqueue('saveStudent', 'studs', x, Object.assign({}, x, {id: '', created: localISO(new Date())}));
+}
+function drawStuds() {
+  const ss = (DATA.studs || []).slice().sort((a, b) => String(b.created).localeCompare(String(a.created)));
+  $('st-cnt').textContent = ss.length; $('st-last').textContent = ss.length ? shortD(ss[0].created) : '–';
+  $('s-list').innerHTML = ss.length ? ss.map(x => '<div class="item"><div class="n">' + esc(x.name) + (x._pending ? pendTag : '') + '</div><div class="a">' + shortD(x.created) + '</div><div class="d">' + esc(x.course) + (x.phone ? ' · <span class="phone">' + esc(x.phone) + '</span>' : '') + '</div><div></div></div>').join('') : (LOADING ? loadingRow : '<div class="empty">עוד אין תלמידות החודש.</div>');
+}
+
+/* ---------- מנהלים ---------- */
+let MP = '', MD = null, MM = curMonth();
+function mgrIn() {
+  MP = $('mg-pass').value.trim(); if (!MP) return;
+  MD = null; $('mg-err').textContent = '';
+  $('mg-month').textContent = monthName(MM); $('mg-upd').textContent = 'טוען נתונים...';
+  ['kpis', 'ch-niche', 'ch-pace', 'lg-pace', 'tb-emp', 'tb-meet', 'tb-stud', 'tb-open'].forEach(i => $(i).innerHTML = '');
+  $('kpis').innerHTML = '<div class="empty" style="grid-column:1/-1;font-size:18px">טוען את הנתונים, עוד כמה שניות...</div>';
+  go('s-mgr');
+  const pass = MP;
+  call('mgr', pass).then(d => { if (MP !== pass) return; MD = d; drawDash(); })
+    .catch(e => { if (MP !== pass) return; MP = ''; $('mg-err').textContent = errMsg(e); go('s-mlogin'); });
+}
+function mgrLoad() { busy(true); call('mgr', MP).then(d => { busy(false); MD = d; drawDash(); toast('הנתונים עודכנו'); }).catch(e => { busy(false); toast(errMsg(e)); }); }
+function mgrOut() { MP = ''; MD = null; $('mg-pass').value = ''; go('s-names'); }
+function shiftMonth(n) { const [y, m] = MM.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); MM = d.getFullYear() + '-' + pad2(d.getMonth() + 1); drawDash(); }
+const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+const monthName = ym => MONTHS[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4);
+function prevM(ym) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 2, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+const sum = (a, f) => a.reduce((s, x) => s + (Number(f(x)) || 0), 0);
+
+// הבונוס מחושב בשרת ונשלח רק אחרי סיסמת מנהלים
+function bonusFor(s, ym) { return (s.bonus && s.bonus[ym]) || {total: 0, text: s.noBonus ? 'ללא בונוס' : ''}; }
+function drawDash() {
+  if (!MD) return;
+  $('mg-month').textContent = monthName(MM);
+  $('mg-upd').textContent = 'נתונים נכון ל־' + shortDT(MD.now);
+  $('mg-sheet').href = MD.sheetUrl;
+  const pm = prevM(MM), today = todayStr(), isCur = MM === curMonth();
+  const closed = MD.cards.filter(c => c.stage === STG.closed);
+  const cur = closed.filter(c => (c.closeDate || '').slice(0, 7) === MM);
+  const prev = closed.filter(c => (c.closeDate || '').slice(0, 7) === pm);
+  const dayN = isCur ? Number(today.slice(8, 10)) : 31;
+  const prevSame = prev.filter(c => Number(c.closeDate.slice(8, 10)) <= dayN);
+  const mSum = sum(cur, c => c.amount), pSum = sum(prevSame, c => c.amount);
+  const ch = pSum ? (mSum - pSum) / pSum * 100 : 0;
+  const open = MD.cards.filter(c => c.stage === STG.open);
+  const nowS = localISO(new Date()), late = open.filter(c => c.follow && c.follow <= nowS);
+  const tod = cur.filter(c => c.closeDate.slice(0, 10) === today);
+  const k = [
+    [isCur ? 'מכירות היום' : 'מספר עסקאות', isCur ? money(sum(tod, c => c.amount)) : cur.length, isCur ? tod.length + ' עסקאות' : 'שנסגרו בחודש'],
+    ['מכירות החודש', money(mSum), pSum ? '<span class="' + (ch >= 0 ? 'up' : 'down') + '">' + (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch).toFixed(0) + '%</span> מול ' + (isCur ? 'אותם ימים ב' : '') + MONTHS[Number(pm.slice(5, 7)) - 1] : 'אין נתונים מהחודש הקודם'],
+    ['שולם בפועל', money(sum(cur, c => c.paid === 'כן' ? c.paidAmt : 0)), 'מתוך העסקאות שנסגרו בחודש'],
+    ['הצעות פתוחות', open.length, money(sum(open, c => c.amount)) + ' בהצעות'],
+    ['לחזור אליהן', late.length, 'לקוחות שמועד החזרה שלהן עבר']
+  ];
+  $('kpis').innerHTML = k.map(x => '<div class="kpi"><div class="l">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="c">' + x[2] + '</div></div>').join('');
+  drawNiche(cur); drawPace(cur, prev); drawEmpTable(cur); drawMeetTable(); drawStudTable(); drawOpen(open);
+}
+function tipAt(box, html, x, y) { let t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); } t.innerHTML = html; t.style.opacity = 1; const w = box.clientWidth; t.style.left = Math.min(Math.max(x - t.offsetWidth / 2, 0), w - t.offsetWidth) + 'px'; t.style.top = (y - t.offsetHeight - 10) + 'px'; }
+function tipOff(box) { const t = box.querySelector('.tip'); if (t) t.style.opacity = 0; }
+function drawNiche(cur) {
+  const box = $('ch-niche');
+  const data = BOOT.niches.map(n => ({n: n, v: sum(cur.filter(c => c.niche === n), c => c.amount), c: cur.filter(c => c.niche === n).length})).sort((a, b) => b.v - a.v);
+  const max = Math.max.apply(null, data.map(d => d.v)) || 1, W = 560, rowH = 38, H = data.length * rowH + 8, lab = 150, valW = 92;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  data.forEach((d, i) => {
+    const y = i * rowH + 6, bw = d.v ? Math.max(4, (W - lab - valW) * (d.v / max)) : 0, x0 = W - lab;
+    const short = d.n.length > 16 ? d.n.split(' (')[0] : d.n;
+    s += '<text x="' + (W - 4) + '" y="' + (y + 18) + '" text-anchor="start" direction="rtl" font-size="15" fill="#2B2B2E">' + esc(short) + '</text>';
+    if (bw) s += '<rect x="' + (x0 - bw) + '" y="' + (y + 6) + '" width="' + bw + '" height="16" rx="4" fill="#AC8617"/>';
+    s += '<text x="' + (x0 - bw - 8) + '" y="' + (y + 19) + '" text-anchor="start" direction="rtl" font-size="14" fill="#6E6F74">' + money(d.v) + '</text>';
+    s += '<rect class="hit" data-i="' + i + '" x="0" y="' + y + '" width="' + W + '" height="' + rowH + '" fill="transparent"/>';
+  });
+  box.innerHTML = s + '</svg>';
+  box.querySelectorAll('.hit').forEach(h => { h.onmousemove = e => { const d = data[h.dataset.i], r = box.getBoundingClientRect(); tipAt(box, '<b>' + esc(d.n) + '</b><br>' + money(d.v) + ' · ' + d.c + ' עסקאות', e.clientX - r.left, e.clientY - r.top); }; h.onmouseleave = () => tipOff(box); });
+}
+function drawPace(cur, prev) {
+  const box = $('ch-pace'), isCur = MM === curMonth(), lim = isCur ? Number(todayStr().slice(8, 10)) : 31;
+  function cum(rows, until) { const a = []; let c = 0; for (let d = 1; d <= 31; d++) { c += sum(rows.filter(r => Number(r.closeDate.slice(8, 10)) === d), r => r.amount); a.push(d <= until ? c : null); } return a; }
+  const A = cum(cur, lim), B = cum(prev, 31);
+  const max = Math.max(1, Math.max.apply(null, A.filter(v => v != null).concat(B))) * 1.08;
+  const W = 560, H = 250, pl = 8, pr = 66, pt = 10, pb = 26, X = d => W - pr - (d - 1) / 30 * (W - pl - pr), Y = v => pt + (H - pt - pb) * (1 - v / max);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  for (let g = 0; g <= 3; g++) { const v = max / 3 * g; s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#EFECE4"/><text x="' + (W - pr + 6) + '" y="' + (Y(v) + 4) + '" font-size="12" fill="#8E9096" text-anchor="end" direction="rtl">' + (v >= 1000 ? Math.round(v / 1000) + ' אלף' : Math.round(v)) + '</text>'; }
+  [1, 8, 15, 22, 29].forEach(d => { s += '<text x="' + X(d) + '" y="' + (H - 6) + '" font-size="12" fill="#8E9096" text-anchor="middle">' + d + '</text>'; });
+  const path = arr => { let p = ''; arr.forEach((v, i) => { if (v == null) return; p += (p ? 'L' : 'M') + X(i + 1).toFixed(1) + ',' + Y(v).toFixed(1); }); return p; };
+  s += '<path d="' + path(B) + '" fill="none" stroke="#B9BABE" stroke-width="2" stroke-dasharray="5 4"/><path d="' + path(A) + '" fill="none" stroke="#AC8617" stroke-width="2.5"/>';
+  const li = A.reduce((k, v, i) => v != null ? i : k, 0);
+  s += '<circle cx="' + X(li + 1) + '" cy="' + Y(A[li] || 0) + '" r="5" fill="#AC8617" stroke="#fff" stroke-width="2"/><line class="xh" y1="' + pt + '" y2="' + (H - pb) + '" stroke="#CFC7B0" opacity="0"/><rect class="hp" x="' + pl + '" y="0" width="' + (W - pl - pr) + '" height="' + H + '" fill="transparent"/></svg>';
+  box.innerHTML = s;
+  $('lg-pace').innerHTML = '<span><i style="background:#AC8617"></i>' + MONTHS[Number(MM.slice(5, 7)) - 1] + '</span><span><i style="background:#B9BABE"></i>' + MONTHS[Number(prevM(MM).slice(5, 7)) - 1] + '</span>';
+  const svg = box.querySelector('svg'), xh = box.querySelector('.xh'), hp = box.querySelector('.hp');
+  hp.onmousemove = e => { const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W; let d = Math.round((W - pr - sx) / (W - pl - pr) * 30) + 1; d = Math.max(1, Math.min(31, d)); xh.setAttribute('x1', X(d)); xh.setAttribute('x2', X(d)); xh.setAttribute('opacity', 1); tipAt(box, '<b>עד ה־' + d + ' בחודש</b><br>החודש: ' + (A[d - 1] != null ? money(A[d - 1]) : '–') + '<br>החודש הקודם: ' + money(B[d - 1]), X(d) / W * r.width, e.clientY - r.top); };
+  hp.onmouseleave = () => { xh.setAttribute('opacity', 0); tipOff(box); };
+}
+function drawEmpTable(cur) {
+  const rows = MD.staff.map(s => {
+    const mine = cur.filter(c => c.emp === s.name);
+    const gave = MD.cards.filter(c => c.emp === s.name && (c.created || '').slice(0, 7) === MM && c.follow);
+    const b = bonusFor(s, MM);
+    return {s: s, n: mine.length, v: sum(mine, c => c.amount), p: sum(mine, c => c.paid === 'כן' ? c.paidAmt : 0), o: gave.length, oc: gave.filter(c => c.stage === STG.closed).length, b: b};
+  });
+  let h = '<table><thead><tr><th>עובדת</th><th class="num">עסקאות</th><th class="num">סכום</th><th class="num">שולם</th><th class="num">הצעות שנסגרו</th><th class="num">בונוס</th><th>איך חושב</th></tr></thead><tbody>';
+  rows.forEach(r => { h += '<tr><td>' + esc(r.s.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + money(r.v) + '</td><td class="num">' + money(r.p) + '</td><td class="num">' + (r.o ? r.oc + ' מתוך ' + r.o : '–') + '</td><td class="num"><b>' + (r.s.noBonus ? '–' : money(r.b.total)) + '</b></td><td class="note">' + esc(r.b.text) + '</td></tr>'; });
+  h += '<tr class="total"><td>סך הכול</td><td class="num">' + sum(rows, r => r.n) + '</td><td class="num">' + money(sum(rows, r => r.v)) + '</td><td class="num">' + money(sum(rows, r => r.p)) + '</td><td class="num"></td><td class="num">' + money(sum(rows, r => r.b.total)) + '</td><td></td></tr>';
+  $('tb-emp').innerHTML = h + '</tbody></table>';
+}
+function drawMeetTable() {
+  const ms = MD.meets.filter(m => (m.when || m.created || '').slice(0, 7) === MM);
+  const emps = MD.staff.filter(s => ms.some(m => m.emp === s.name) || s.showMeet);
+  let h = '<table><thead><tr><th>עובדת</th><th class="num">תואמו</th>' + BOOT.meet.map(x => '<th class="num">' + esc(x === BOOT.meet[0] ? 'ממתינות לעדכון' : x) + '</th>').join('') + '</tr></thead><tbody>';
+  emps.forEach(s => { const mm = ms.filter(m => m.emp === s.name); h += '<tr><td>' + esc(s.name) + '</td><td class="num">' + mm.length + '</td>' + BOOT.meet.map(x => '<td class="num">' + mm.filter(m => m.status === x).length + '</td>').join('') + '</tr>'; });
+  $('tb-meet').innerHTML = emps.length ? h + '</tbody></table>' : '<div class="empty">אין פגישות בחודש הזה.</div>';
+}
+function drawStudTable() {
+  const st = MD.studs.filter(x => (x.created || '').slice(0, 7) === MM);
+  const names = Object.keys(MD.courses);
+  let h = '<table><thead><tr><th>קורס</th><th class="num">תלמידות</th><th class="num">בונוס</th></tr></thead><tbody>';
+  names.forEach(n => { const k = st.filter(x => x.course === n).length; h += '<tr><td>' + esc(n) + '</td><td class="num">' + k + '</td><td class="num">' + money(k * MD.courses[n]) + '</td></tr>'; });
+  h += '<tr class="total"><td>סך הכול</td><td class="num">' + st.length + '</td><td class="num">' + money(sum(st, x => MD.courses[x.course] || 0)) + '</td></tr>';
+  $('tb-stud').innerHTML = h + '</tbody></table>';
+}
+function drawOpen(open) {
+  const nowS = localISO(new Date());
+  const rows = open.slice().sort((a, b) => String(a.follow || '9').localeCompare(String(b.follow || '9')));
+  if (!rows.length) { $('tb-open').innerHTML = '<div class="empty">אין הצעות פתוחות.</div>'; return; }
+  let h = '<table><thead><tr><th>לחזור ב־</th><th>לקוחה</th><th>טלפון</th><th>תחום</th><th>עובדת</th><th class="num">סכום</th></tr></thead><tbody>';
+  rows.slice(0, 60).forEach(c => { const late = c.follow && c.follow <= nowS; h += '<tr><td>' + (late ? '<span class="badge b-late">' + shortDT(c.follow) + '</span>' : shortDT(c.follow)) + '</td><td>' + esc(c.cust) + '</td><td class="phone">' + esc(c.phone) + '</td><td>' + esc(c.niche) + '</td><td>' + esc(c.emp) + '</td><td class="num">' + money(c.amount) + '</td></tr>'; });
+  if (rows.length > 60) h += '<tr><td colspan="6" class="note">ועוד ' + (rows.length - 60) + ' הצעות. הרשימה המלאה בגיליון.</td></tr>';
+  $('tb-open').innerHTML = h + '</tbody></table>';
+}
+
+/* ---------- התחלה ---------- */
+drawPin();
+go(START === 'mgr' ? 's-mlogin' : 's-names');
+window.__app = {go: go};
+</script>
+</body>
+</html>
