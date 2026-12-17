@@ -439,6 +439,7 @@ $('names').addEventListener('click', e => {
   const b = e.target.closest('.name-card'); if (!b) return;
   ME = BOOT.staff[b.dataset.i].name; PIN = ''; drawPin(); $('pin-err').textContent = '';
   $('pin-hello').textContent = 'שלום, ' + ME.split(' ')[0]; go('s-pin');
+  call('boot').catch(() => {}); // מעיר את השרת בזמן שמקלידים את הקוד, כדי שהבדיקה תהיה מהירה יותר
 });
 $('pad').innerHTML = ['1','2','3','4','5','6','7','8','9','חזרה','0','מחיקה'].map(k => '<button' + (k.length > 1 ? ' class="ghost"' : '') + ' data-k="' + k + '">' + k + '</button>').join('');
 $('pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pinKey(b.dataset.k); });
