@@ -448,7 +448,8 @@ document.addEventListener('keydown', e => {
 });
 function drawPin() { $('dots').innerHTML = [0,1,2,3].map(i => '<span class="dot' + (i < PIN.length ? ' full' : '') + '"></span>').join(''); }
 function pinKey(k) {
-  if (k === 'חזרה') { go('s-names'); return; }
+  if (k === 'חזרה') { SESSION++; CHECKING = false; go('s-names'); return; }
+  if (CHECKING) return;
   if (k === 'מחיקה') { PIN = PIN.slice(0, -1); drawPin(); return; }
   if (PIN.length < 4) PIN += k; drawPin();
   if (PIN.length === 4) login();
@@ -458,23 +459,26 @@ const ROLE_CAPS = {
   'מנהלת': {inj:1, meet:0, stud:0}, 'מכירות': {inj:1, meet:1, stud:0}, 'מזכירה ובית ספר': {inj:1, meet:1, stud:1},
   'מזכירה': {inj:1, meet:1, stud:0}, 'מטפלת': {inj:0, meet:0, stud:0}, 'פרילנסרית': {inj:0, meet:0, stud:0}
 };
-let LOADING = false, SESSION = 0, SEEALL = false, ALL = null, AF = 'month';
+let CHECKING = false, LOADING = false, SESSION = 0, SEEALL = false, ALL = null, AF = 'month';
 function login() {
+  // נכנסים למסך רק אחרי שהשרת אישר את הקוד. עד אז נשארים במסך הקוד.
   const st = BOOT.staff.find(s => s.name === ME) || {};
   CAPS = ROLE_CAPS[st.role] || ROLE_CAPS['מטפלת'];
   DATA = {cards:[], meets:[], studs:[]}; LOADING = true; Q.length = 0; failBar(); SEEALL = false; ALL = null; AF = 'month'; $('al-q').value = '';
   MILES = [];
   const my = ++SESSION, who = ME, pin = PIN;
-  enterApp();
+  CHECKING = true; $('pin-err').style.color = '#6E6F74'; $('pin-err').textContent = 'בודקת את הקוד...';
   call('login', who, pin).then(r => {
     if (my !== SESSION) return;
-    LOADING = false; CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); if (r.seeAll) { SEEALL = true; drawTabs(); } enterApp(true);
+    CHECKING = false; $('pin-err').textContent = '';
+    LOADING = false; CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); SEEALL = !!r.seeAll;
+    enterApp();
   }).catch(e => {
     if (my !== SESSION) return;
-    LOADING = false;
+    CHECKING = false; LOADING = false;
     const m = errMsg(e);
-    if (/קוד/.test(m)) { SESSION++; Q.length = 0; failBar(); ME = who; PIN = ''; drawPin(); $('pin-err').textContent = m; go('s-pin'); }
-    else { drawAll(); toast('לא הצלחנו לטעון את הרשימה. בדקי את האינטרנט ונסי שוב.'); }
+    PIN = ''; drawPin(); $('pin-err').style.color = '';
+    $('pin-err').textContent = /קוד|נחסמה|נסה שוב|נסי שוב/.test(m) ? m : 'לא הצלחנו להתחבר. בדקי את האינטרנט ונסי שוב.';
   });
 }
 function logout() {
