@@ -70,6 +70,10 @@ h1{font-weight:300;font-size:30px;margin:4px 0}
 .save:hover{background:var(--gold-dark)}
 .save:disabled{opacity:.6;cursor:wait}
 .cancel{width:100%;background:none;border:none;color:var(--muted);margin-top:8px;font-size:15px;text-decoration:underline}
+.cancel.del{color:#B3261E}
+.acts .del{color:#B3261E;border-color:#E8B4AF}
+.remember{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;color:var(--muted);font-size:15px}
+.remember input{width:20px;height:20px;accent-color:var(--gold)}
 .missing{color:var(--warn);font-size:14px;min-height:20px;margin-top:8px;text-align:center}
 .edit-flag{background:var(--gold-soft);color:var(--gold-dark);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px}
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -217,6 +221,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
     <div class="dots" id="dots"></div>
     <div class="err" id="pin-err"></div>
     <div class="pad" id="pad"></div>
+    <label class="remember"><input type="checkbox" id="remember" checked> לזכור אותי בטלפון הזה</label>
   </div>
 </section>
 
@@ -278,6 +283,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
         <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="f-notes" autocomplete="off"></div>
         <button class="save" id="f-save" onclick="saveCard()">שמירה</button>
         <button class="cancel hide" id="f-cancel" onclick="resetCard()">ביטול העריכה, חזרה לרישום חדש</button>
+        <button class="cancel del hide" id="f-del" onclick="delItem('cards', F.id, F.cust0)">מחיקת הכרטיס</button>
         <div class="missing" id="f-miss"></div>
       </div>
       </div>
@@ -302,9 +308,15 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
           <div class="field"><label>שם הלקוחה</label><input class="inp" id="m-cust" autocomplete="off"></div>
           <div class="field"><label>טלפון</label><input class="inp phone" id="m-phone" inputmode="tel" autocomplete="off" placeholder="050-0000000"></div>
         </div>
-        <div class="field"><label>מועד הפגישה</label><input class="inp" id="m-when" type="datetime-local"></div>
+        <div class="field"><label>מועד הפגישה <small id="m-when-l"></small></label>
+          <div class="chips" id="m-day"></div><input class="inp hide" id="m-otherday" type="date" style="margin-top:8px">
+          <div class="chips hide" id="m-hour" style="margin-top:10px"></div>
+          <div class="chips hide" id="m-min" style="margin-top:8px"></div>
+          <input type="hidden" id="m-when"></div>
         <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="m-notes" autocomplete="off"></div>
-        <button class="save" onclick="saveMeet()">שמירת הפגישה</button>
+        <div id="m-editflag" class="edit-flag hide"></div>
+        <button class="save" id="m-save" onclick="saveMeet()">שמירת הפגישה</button>
+        <button class="cancel hide" id="m-cancel" onclick="resetMeet()">ביטול העריכה</button>
         <div class="missing" id="m-miss"></div>
       </div>
       <div class="card">
@@ -330,7 +342,9 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
         <div class="field"><label>קורס</label><div class="chips" id="s-course"></div></div>
         <div class="field"><label>תאריך הרישום</label><input class="inp" id="s-date" type="date"></div>
         <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="s-notes" autocomplete="off"></div>
-        <button class="save" onclick="saveStud()">שמירת התלמידה</button>
+        <div id="s-editflag" class="edit-flag hide"></div>
+        <button class="save" id="s-save" onclick="saveStud()">שמירת התלמידה</button>
+        <button class="cancel hide" id="s-cancel" onclick="resetStud()">ביטול העריכה</button>
         <div class="missing" id="s-miss"></div>
       </div>
       <div class="card">
@@ -473,6 +487,7 @@ function login() {
     if (my !== SESSION) return;
     CHECKING = false; $('pin-err').textContent = '';
     LOADING = false; CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); SEEALL = !!r.seeAll;
+    if ($('remember').checked) remember(r); else forget();
     enterApp();
   }).catch(e => {
     if (my !== SESSION) return;
@@ -482,9 +497,37 @@ function login() {
     $('pin-err').textContent = /קוד|נחסמה|נסה שוב|נסי שוב/.test(m) ? m : 'לא הצלחנו להתחבר. בדקי את האינטרנט ונסי שוב.';
   });
 }
+/* ---------- לזכור אותי בטלפון הזה ---------- */
+// אחרי כניסה מוצלחת הטלפון זוכר את העובדת ל־30 יום. בפעם הבאה היא נכנסת מיד, והשרת בודק את הקוד ברקע.
+// אם הקוד הוחלף בגיליון, היא מתבקשת להקיש אותו מחדש. "יציאה" מוחקת את הזיכרון.
+const REM_DAYS = 30;
+function remember(r) { try { localStorage.setItem('salesMe', JSON.stringify({name: ME, pin: PIN, t: Date.now(), r: {caps: r.caps, miles: r.miles, seeAll: !!r.seeAll, data: r.data}})); } catch (e) {} }
+function rememberData(d) { try { const m = JSON.parse(localStorage.getItem('salesMe') || 'null'); if (m && m.name === ME) { m.r.data = d; localStorage.setItem('salesMe', JSON.stringify(m)); } } catch (e) {} }
+function forget() { try { localStorage.removeItem('salesMe'); } catch (e) {} }
+function autoLogin() {
+  let m = null; try { m = JSON.parse(localStorage.getItem('salesMe') || 'null'); } catch (e) {}
+  if (!m || !m.name || !m.pin || !m.r || Date.now() - m.t > REM_DAYS * 864e5) { forget(); return false; }
+  ME = m.name; PIN = m.pin; CAPS = m.r.caps || ROLE_CAPS['מטפלת']; MILES = m.r.miles || []; SEEALL = !!m.r.seeAll;
+  DATA = withPending(m.r.data || {}); LOADING = false; Q.length = 0;
+  const my = ++SESSION; enterApp();
+  call('login', m.name, m.pin).then(r => {
+    if (my !== SESSION) return;
+    CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); remember(r);
+    if (SEEALL !== !!r.seeAll) { SEEALL = !!r.seeAll; drawTabs(); showTab('t-cards'); }
+    enterApp(true);
+  }).catch(e => {
+    if (my !== SESSION) return;
+    const msg = errMsg(e);
+    if (/קוד|נחסמה|נסה שוב|נסי שוב/.test(msg)) {
+      forget(); SESSION++; DATA = {cards:[],meets:[],studs:[]}; PIN = ''; drawPin();
+      $('pin-hello').textContent = 'שלום, ' + ME.split(' ')[0]; $('pin-err').style.color = ''; $('pin-err').textContent = 'צריך להקיש שוב את הקוד'; go('s-pin');
+    }
+  });
+  return true;
+}
 function logout() {
   if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. לצאת בכל זאת? מה שלא נשמר יאבד.')) return;
-  SESSION++; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
+  forget(); SESSION++; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
 }
 
 /* ---------- שמירה ברקע ---------- */
@@ -493,14 +536,15 @@ const Q = []; let QRUN = false;
 function withPending(d) {
   d = {cards: (d.cards || []).slice(), meets: (d.meets || []).slice(), studs: (d.studs || []).slice(), month: d.month, now: d.now};
   Q.forEach(j => {
+    if (j.del) { d[j.list] = d[j.list].filter(x => x.id !== j.obj.id); return; }
     const list = d[j.list], o = Object.assign({}, j.view, {_pending: 1});
     const i = j.obj.id ? list.findIndex(x => x.id === j.obj.id) : -1;
     if (i >= 0) list[i] = o; else list.push(o);
   });
   return d;
 }
-function enqueue(fn, list, obj, view) {
-  Q.push({fn: fn, list: list, obj: obj, view: view});
+function enqueue(fn, list, obj, view, del) {
+  Q.push({fn: fn, list: list, obj: obj, view: view, del: !!del});
   DATA = withPending(DATA); drawAll(); runQ();
 }
 function runQ() {
@@ -508,10 +552,10 @@ function runQ() {
   QRUN = true; const my = SESSION, j = Q[0];
   call(j.fn, ME, PIN, j.obj).then(d => {
     QRUN = false; if (my !== SESSION) return;
-    Q.shift(); DATA = withPending(d); failBar(); drawAll(); runQ();
+    Q.shift(); rememberData(d); DATA = withPending(d); failBar(); drawAll(); runQ();
   }).catch(e => {
     QRUN = false; if (my !== SESSION) return;
-    failBar('השמירה של ' + (j.view.cust || j.view.name || '') + ' לא הצליחה (' + errMsg(e) + '). הנתונים לא נמחקו.');
+    failBar((j.del ? 'המחיקה של ' : 'השמירה של ') + (j.view.cust || j.view.name || '') + ' לא הצליחה (' + errMsg(e) + '). הנתונים לא נמחקו.');
   });
 }
 function failBar(msg) {
@@ -527,6 +571,15 @@ function failBar(msg) {
   b.style.display = 'flex';
 }
 window.addEventListener('beforeunload', e => { if (Q.length) { e.preventDefault(); e.returnValue = ''; } });
+// מחיקה של רישום שלה. נשאל קודם, ואז נמחק ברקע. בגיליון השורה עוברת ללשונית "נמחקו".
+function delItem(kind, id, label) {
+  if (!id) return;
+  const L = {cards: 'הכרטיס של ', meets: 'הפגישה עם ', studs: 'התלמידה '}[kind];
+  if (!confirm('למחוק את ' + L + (label || '') + '? אי אפשר לבטל.')) return;
+  if (kind === 'cards') resetCard(); if (kind === 'meets') resetMeet(); if (kind === 'studs') resetStud();
+  toast('נמחק ✓');
+  enqueue('deleteItem', kind, {kind: kind, id: id}, {cust: label}, true);
+}
 const loadingRow = '<div class="empty">טוען את הרשימה שלך...</div>';
 const pendTag = '<span class="badge">שומר...</span>';
 
@@ -576,7 +629,7 @@ function renderCard() {
   $('f-title').textContent = edit ? 'עדכון כרטיס' : 'לקוחה חדשה';
   $('f-edit').classList.toggle('hide', !edit);
   if (edit) $('f-edit').textContent = 'את מעדכנת את הכרטיס של ' + F.cust0 + '. אחרי השמירה הכרטיס יתעדכן ברשימה.';
-  $('f-cancel').classList.toggle('hide', !edit);
+  $('f-cancel').classList.toggle('hide', !edit); $('f-del').classList.toggle('hide', !edit);
   const stages = edit ? [STG.closed, STG.open, STG.lost] : [STG.closed, STG.open];
   const sl = {}; sl[STG.closed] = 'סגרה'; sl[STG.open] = 'הצעה, עוד לא סגרה'; sl[STG.lost] = 'לא מעוניינת';
   $('f-stage').innerHTML = stages.map(s => '<button type="button" data-v="' + esc(s) + '"' + (F.stage === s ? ' class="on"' : '') + '>' + sl[s] + '</button>').join('');
@@ -874,14 +927,50 @@ function wizSave() {
 }
 
 /* ---------- פגישות ---------- */
-function resetMeet() { ['m-cust', 'm-phone', 'm-when', 'm-notes'].forEach(i => $(i).value = ''); $('m-miss').textContent = ''; }
+let MEDIT = null, MW = {};
+const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+// בחירת מועד בלחיצות: יום, שעה ודקות. בלי חלון תאריך של הטלפון שצריך לסגור.
+function drawWhen() {
+  const days = [], d0 = new Date(); d0.setHours(12, 0, 0, 0);
+  for (let i = 0; days.length < 12; i++) { const d = new Date(d0); d.setDate(d.getDate() + i); if (d.getDay() === 6) continue; days.push([localISO(d).slice(0, 10), i === 0 ? 'היום' : i === 1 ? 'מחר' : DAYS[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1)]); }
+  const inList = days.some(x => x[0] === MW.day);
+  $('m-day').innerHTML = days.map(x => '<button type="button" class="chip' + (MW.day === x[0] ? ' on' : '') + '" data-d="' + x[0] + '">' + x[1] + '</button>').join('')
+    + '<button type="button" class="chip' + (MW.day && !inList ? ' on' : '') + '" data-d="other">' + (MW.day && !inList ? shortD(MW.day) : 'תאריך אחר') + '</button>';
+  const hrs = []; for (let h = 8; h <= 21; h++) hrs.push(pad2(h));
+  $('m-hour').innerHTML = hrs.map(h => '<button type="button" class="chip' + (MW.h === h ? ' on' : '') + '" data-h="' + h + '">' + Number(h) + ':00</button>').join('');
+  $('m-min').innerHTML = ['00', '15', '30', '45'].map(m => '<button type="button" class="chip' + (MW.m === m ? ' on' : '') + '" data-m="' + m + '">' + (MW.h ? Number(MW.h) : '') + ':' + m + '</button>').join('');
+  $('m-hour').classList.toggle('hide', !MW.day); $('m-min').classList.toggle('hide', !MW.h);
+  $('m-when').value = MW.day && MW.h ? MW.day + 'T' + MW.h + ':' + (MW.m || '00') : '';
+  $('m-when-l').textContent = $('m-when').value ? '· ' + shortD(MW.day) + ' בשעה ' + Number(MW.h) + ':' + (MW.m || '00') : '';
+}
+$('m-day').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.d === 'other') { $('m-otherday').classList.remove('hide'); $('m-otherday').focus(); try { $('m-otherday').showPicker(); } catch (x) {} return; }
+  $('m-otherday').classList.add('hide'); MW.day = b.dataset.d; drawWhen(); });
+$('m-otherday').addEventListener('change', e => { if (e.target.value) { MW.day = e.target.value; e.target.classList.add('hide'); drawWhen(); } });
+$('m-hour').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { MW.h = b.dataset.h; MW.m = MW.m || '00'; drawWhen(); } });
+$('m-min').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { MW.m = b.dataset.m; drawWhen(); } });
+function resetMeet() {
+  ['m-cust', 'm-phone', 'm-notes', 'm-otherday'].forEach(i => $(i).value = ''); $('m-otherday').classList.add('hide'); $('m-miss').textContent = '';
+  MEDIT = null; MW = {}; drawWhen();
+  $('m-save').textContent = 'שמירת הפגישה'; $('m-cancel').classList.add('hide'); $('m-editflag').classList.add('hide');
+}
+function editMeet(id) {
+  const m = DATA.meets.find(x => x.id === id); if (!m) return;
+  if (m._pending) { toast('הפגישה עוד נשמרת, רגע אחד'); return; }
+  MEDIT = m; $('m-cust').value = m.cust; $('m-phone').value = m.phone; $('m-notes').value = m.notes || '';
+  const w = String(m.when || ''); MW = w ? {day: w.slice(0, 10), h: w.slice(11, 13), m: w.slice(14, 16)} : {}; drawWhen();
+  $('m-save').textContent = 'שמירת השינויים'; $('m-cancel').classList.remove('hide');
+  $('m-editflag').textContent = 'את מעדכנת את הפגישה עם ' + m.cust + '.'; $('m-editflag').classList.remove('hide');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
 function saveMeet() {
-  const m = {cust: $('m-cust').value.trim(), phone: $('m-phone').value.trim(), when: $('m-when').value, notes: $('m-notes').value.trim(), status: BOOT.meet[0]};
-  const miss = []; if (!m.cust) miss.push('שם הלקוחה'); if (!m.phone) miss.push('טלפון'); if (!m.when) miss.push('מועד הפגישה');
+  const m = {cust: $('m-cust').value.trim(), phone: $('m-phone').value.trim(), when: $('m-when').value, notes: $('m-notes').value.trim(), status: MEDIT ? MEDIT.status : BOOT.meet[0]};
+  if (MEDIT) m.id = MEDIT.id;
+  const miss = []; if (!m.cust) miss.push('שם הלקוחה'); if (!m.phone) miss.push('טלפון'); if (!m.when) miss.push('מועד הפגישה (יום ושעה)');
   if (miss.length) { $('m-miss').textContent = 'חסר: ' + miss.join(', '); return; }
-  const nowS = localISO(new Date());
-  toast('הפגישה נשמרה ✓'); resetMeet();
-  enqueue('saveMeeting', 'meets', m, Object.assign({}, m, {id: '', created: nowS, updated: nowS}));
+  const nowS = localISO(new Date()), created = MEDIT ? MEDIT.created : nowS;
+  toast(MEDIT ? 'הפגישה עודכנה ✓' : 'הפגישה נשמרה ✓'); resetMeet();
+  enqueue('saveMeeting', 'meets', m, Object.assign({}, m, {id: m.id || '', created: created, updated: nowS}));
 }
 function meetStatus(id, st) {
   const m = DATA.meets.find(x => x.id === id); if (!m) return;
@@ -904,30 +993,48 @@ function drawMeets() {
   $('m-list').innerHTML = list.map(m => {
     const late = m.status === BOOT.meet[0] && m.when && m.when <= nowS;
     const badge = m.status === BOOT.meet[0] ? (late ? '<span class="badge b-late">לעדכן מה קרה</span>' : '<span class="badge b-open">נקבעה</span>') : '<span class="badge' + (m.status === BOOT.meet[3] ? ' b-ok' : '') + '">' + esc(m.status) + '</span>';
-    const acts = m._pending ? pendTag : BOOT.meet.slice(1).map(s => '<button data-id="' + esc(m.id) + '" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('');
+    const acts = m._pending ? pendTag : BOOT.meet.slice(1).map(s => '<button data-id="' + esc(m.id) + '" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('')
+      + '<button data-id="' + esc(m.id) + '" data-e="1">✏️ עריכה</button><button class="del" data-id="' + esc(m.id) + '" data-x="1">🗑️ מחיקה</button>';
     return '<div class="item' + (late ? ' late' : '') + '"><div class="n">' + esc(m.cust) + badge + '</div><div class="a">' + shortDT(m.when) + '</div><div class="d"><span class="phone">' + esc(m.phone) + '</span>' + (m.notes ? ' · ' + esc(m.notes) : '') + '</div><div></div><div class="acts">' + acts + '</div></div>';
   }).join('');
 }
 $('m-filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MF = b.dataset.f; drawMeets(); } });
-$('m-list').addEventListener('click', e => { const b = e.target.closest('.acts button'); if (b) meetStatus(b.dataset.id, b.dataset.s); });
+$('m-list').addEventListener('click', e => { const b = e.target.closest('.acts button'); if (!b) return;
+  if (b.dataset.e) editMeet(b.dataset.id);
+  else if (b.dataset.x) { const m = DATA.meets.find(x => x.id === b.dataset.id); delItem('meets', b.dataset.id, m ? m.cust : ''); }
+  else meetStatus(b.dataset.id, b.dataset.s); });
 
 /* ---------- תלמידות ---------- */
 let SF = {};
-function resetStud() { SF = {}; ['s-name', 's-phone', 's-notes'].forEach(i => $(i).value = ''); $('s-date').value = todayStr(); drawCourse(); $('s-miss').textContent = ''; }
+let SEDIT = null;
+function resetStud() { SF = {}; SEDIT = null; ['s-name', 's-phone', 's-notes'].forEach(i => $(i).value = ''); $('s-date').value = todayStr(); drawCourse(); $('s-miss').textContent = '';
+  $('s-save').textContent = 'שמירת התלמידה'; $('s-cancel').classList.add('hide'); $('s-editflag').classList.add('hide'); }
+function editStud(id) {
+  const x = DATA.studs.find(y => y.id === id); if (!x) return;
+  if (x._pending) { toast('התלמידה עוד נשמרת, רגע אחד'); return; }
+  SEDIT = x; SF = {course: x.course}; $('s-name').value = x.name; $('s-phone').value = x.phone || ''; $('s-notes').value = x.notes || ''; $('s-date').value = String(x.created || '').slice(0, 10); drawCourse();
+  $('s-save').textContent = 'שמירת השינויים'; $('s-cancel').classList.remove('hide');
+  $('s-editflag').textContent = 'את מעדכנת את הרישום של ' + x.name + '.'; $('s-editflag').classList.remove('hide');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
 function drawCourse() { $('s-course').innerHTML = BOOT.courses.map(v => '<button type="button" class="chip' + (SF.course === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join(''); }
 $('s-course').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { SF.course = b.dataset.v; drawCourse(); } });
 function saveStud() {
   const x = {name: $('s-name').value.trim(), phone: $('s-phone').value.trim(), course: SF.course, date: $('s-date').value, notes: $('s-notes').value.trim()};
   const miss = []; if (!x.name) miss.push('שם התלמידה'); if (!x.course) miss.push('קורס');
   if (miss.length) { $('s-miss').textContent = 'חסר: ' + miss.join(', '); return; }
-  toast('התלמידה נשמרה ✓'); resetStud();
-  enqueue('saveStudent', 'studs', x, Object.assign({}, x, {id: '', created: localISO(new Date())}));
+  if (SEDIT) x.id = SEDIT.id;
+  toast(SEDIT ? 'הרישום עודכן ✓' : 'התלמידה נשמרה ✓'); resetStud();
+  enqueue('saveStudent', 'studs', x, Object.assign({}, x, {id: x.id || '', created: x.date || localISO(new Date())}));
 }
 function drawStuds() {
   const ss = (DATA.studs || []).slice().sort((a, b) => String(b.created).localeCompare(String(a.created)));
   $('st-cnt').textContent = ss.length; $('st-last').textContent = ss.length ? shortD(ss[0].created) : '–';
-  $('s-list').innerHTML = ss.length ? ss.map(x => '<div class="item"><div class="n">' + esc(x.name) + (x._pending ? pendTag : '') + '</div><div class="a">' + shortD(x.created) + '</div><div class="d">' + esc(x.course) + (x.phone ? ' · <span class="phone">' + esc(x.phone) + '</span>' : '') + '</div><div></div></div>').join('') : (LOADING ? loadingRow : '<div class="empty">עוד אין תלמידות החודש.</div>');
+  $('s-list').innerHTML = ss.length ? ss.map(x => '<div class="item"><div class="n">' + esc(x.name) + (x._pending ? pendTag : '') + '</div><div class="a">' + shortD(x.created) + '</div><div class="d">' + esc(x.course) + (x.phone ? ' · <span class="phone">' + esc(x.phone) + '</span>' : '') + '</div><div></div><div class="acts">' + (x._pending ? '' : '<button data-id="' + esc(x.id) + '" data-e="1">✏️ עריכה</button><button class="del" data-id="' + esc(x.id) + '" data-x="1">🗑️ מחיקה</button>') + '</div></div>').join('') : (LOADING ? loadingRow : '<div class="empty">עוד אין תלמידות החודש.</div>');
 }
+$('s-list').addEventListener('click', e => { const b = e.target.closest('.acts button'); if (!b) return;
+  if (b.dataset.e) editStud(b.dataset.id); else { const x = DATA.studs.find(y => y.id === b.dataset.id); delItem('studs', b.dataset.id, x ? x.name : ''); }
+});
 
 /* ---------- מנהלים ---------- */
 let MP = '', MD = null, MM = curMonth();
@@ -1083,7 +1190,7 @@ function drawDups() {
 
 /* ---------- התחלה ---------- */
 drawPin();
-go(START === 'mgr' ? 's-mlogin' : 's-names');
+if (START === 'mgr') go('s-mlogin'); else if (!autoLogin()) go('s-names');
 window.__app = {go: go};
 </script>
 </body>
