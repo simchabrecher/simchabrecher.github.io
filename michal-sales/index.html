@@ -340,6 +340,18 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
       </div>
     </div>
   </div>
+
+  <!-- כל הלקוחות – צפייה בלבד, רק למי שקיבלה הרשאה -->
+  <div class="wrap hide" id="t-all">
+    <div class="card">
+      <h2>כל הלקוחות</h2>
+      <p class="cap">הלקוחות של כל העובדות. צפייה בלבד, אי אפשר לשנות מכאן.</p>
+      <div class="tot"><div><b id="al-sum">0 ₪</b><span id="al-sum-l">סכום</span></div><div><b id="al-cnt">0</b><span>לקוחות ברשימה</span></div></div>
+      <div class="mini" id="al-filter"></div>
+      <input class="inp" id="al-q" placeholder="חיפוש לפי שם, טלפון או עובדת" autocomplete="off" style="margin-bottom:12px">
+      <div class="list" id="al-list"></div>
+    </div>
+  </div>
 </section>
 
 <!-- כניסת מנהלים -->
@@ -375,6 +387,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
       <div class="card"><h2>תלמידות בית הספר</h2><p class="cap">תלמידות שנרשמו בחודש לפי קורס</p><div class="scroll" id="tb-stud"></div></div>
     </div>
     <div class="card"><h2>הצעות פתוחות</h2><p class="cap">לקוחות שקיבלו הצעה ועוד לא סגרו. מועד שכבר עבר מסומן בכתום.</p><div class="scroll" id="tb-open"></div></div>
+    <div class="card" style="margin-top:16px"><h2>לקוחה שנרשמה אצל יותר מעובדת אחת</h2><p class="cap">אותו טלפון או אותו שם מלא, אצל שתי עובדות או יותר, בהפרש של עד 60 יום. כדאי לבדוק שזו לא אותה מכירה שנרשמה פעמיים.</p><div class="scroll" id="tb-dup"></div></div>
   </div>
 </section>
 
@@ -445,17 +458,17 @@ const ROLE_CAPS = {
   'מנהלת': {inj:1, meet:0, stud:0}, 'מכירות': {inj:1, meet:1, stud:0}, 'מזכירה ובית ספר': {inj:1, meet:1, stud:1},
   'מזכירה': {inj:1, meet:1, stud:0}, 'מטפלת': {inj:0, meet:0, stud:0}, 'פרילנסרית': {inj:0, meet:0, stud:0}
 };
-let LOADING = false, SESSION = 0;
+let LOADING = false, SESSION = 0, SEEALL = false, ALL = null, AF = 'month';
 function login() {
   const st = BOOT.staff.find(s => s.name === ME) || {};
   CAPS = ROLE_CAPS[st.role] || ROLE_CAPS['מטפלת'];
-  DATA = {cards:[], meets:[], studs:[]}; LOADING = true; Q.length = 0; failBar();
+  DATA = {cards:[], meets:[], studs:[]}; LOADING = true; Q.length = 0; failBar(); SEEALL = false; ALL = null; AF = 'month'; $('al-q').value = '';
   MILES = [];
   const my = ++SESSION, who = ME, pin = PIN;
   enterApp();
   call('login', who, pin).then(r => {
     if (my !== SESSION) return;
-    LOADING = false; CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); enterApp(true);
+    LOADING = false; CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); if (r.seeAll) { SEEALL = true; drawTabs(); } enterApp(true);
   }).catch(e => {
     if (my !== SESSION) return;
     LOADING = false;
@@ -466,7 +479,7 @@ function login() {
 }
 function logout() {
   if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. לצאת בכל זאת? מה שלא נשמר יאבד.')) return;
-  SESSION++; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
+  SESSION++; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
 }
 
 /* ---------- שמירה ברקע ---------- */
@@ -517,17 +530,23 @@ function enterApp(keep) {
   if (keep) { drawAll(); return; }
   $('hello').textContent = 'שלום, ' + ME.split(' ')[0];
   $('today').textContent = new Date().toLocaleDateString('he-IL', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-  const tabs = [['t-cards', 'לקוחות']];
-  if (CAPS.meet) tabs.push(['t-meets', 'פגישות שתיאמתי']);
-  if (CAPS.stud) tabs.push(['t-studs', 'תלמידות בית הספר']);
-  $('tabs').innerHTML = tabs.length > 1 ? tabs.map((t, i) => '<button data-t="' + t[0] + '"' + (i ? '' : ' class="on"') + '>' + t[1] + '</button>').join('') : '';
+  drawTabs();
   showTab('t-cards');
   resetCard(); resetMeet(); resetStud(); setMiles(); wizReset(); hello(); startQuotes(); drawAll(); go('s-app');
 }
+function drawTabs() {
+  const tabs = [['t-cards', 'לקוחות']];
+  if (CAPS.meet) tabs.push(['t-meets', 'פגישות שתיאמתי']);
+  if (CAPS.stud) tabs.push(['t-studs', 'תלמידות בית הספר']);
+  if (SEEALL) tabs.push(['t-all', 'כל הלקוחות']);
+  const on = ($('tabs').querySelector('button.on') || {dataset: {}}).dataset.t || 't-cards';
+  $('tabs').innerHTML = tabs.length > 1 ? tabs.map(t => '<button data-t="' + t[0] + '"' + (t[0] === on ? ' class="on"' : '') + '>' + t[1] + '</button>').join('') : '';
+}
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); });
 function showTab(t) {
-  ['t-cards', 't-meets', 't-studs'].forEach(x => $(x).classList.toggle('hide', x !== t));
+  ['t-cards', 't-meets', 't-studs', 't-all'].forEach(x => $(x).classList.toggle('hide', x !== t));
   $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if (t === 't-all') loadAll();
 }
 function drawAll() { drawCards(); if (CAPS.meet) drawMeets(); if (CAPS.stud) drawStuds(); }
 
@@ -642,6 +661,36 @@ function drawCards() {
 $('c-filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CF = b.dataset.f; drawCards(); } });
 $('c-list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) editCard(b.dataset.id); });
 
+
+/* ---------- כל הלקוחות (צפייה בלבד) ---------- */
+function loadAll() {
+  drawAllCards();
+  const my = SESSION;
+  call('allCards', ME, PIN).then(r => { if (my !== SESSION) return; ALL = r.cards || []; drawAllCards(); })
+    .catch(e => { if (my !== SESSION) return; if (!ALL) $('al-list').innerHTML = '<div class="empty">' + esc(errMsg(e)) + '</div>'; });
+}
+function drawAllCards() {
+  if (!ALL) { $('al-list').innerHTML = '<div class="empty">טוען את כל הלקוחות...</div>'; $('al-filter').innerHTML = ''; return; }
+  const cur = curMonth();
+  const FL = [['month', 'נסגרו החודש'], ['open', 'הצעות פתוחות'], ['all', 'הכול']];
+  $('al-filter').innerHTML = FL.map(f => '<button data-f="' + f[0] + '"' + (AF === f[0] ? ' class="on"' : '') + '>' + f[1] + '</button>').join('');
+  let list = AF === 'month' ? ALL.filter(c => c.stage === STG.closed && String(c.closeDate).slice(0, 7) === cur)
+    : AF === 'open' ? ALL.filter(c => c.stage === STG.open) : ALL.slice();
+  const q = $('al-q').value.trim(), qd = q.replace(/\D/g, '');
+  if (q) list = list.filter(c => String(c.cust).indexOf(q) >= 0 || String(c.emp).indexOf(q) >= 0 || (qd.length >= 3 && String(c.phone).replace(/\D/g, '').indexOf(qd) >= 0));
+  const dt = c => c.stage === STG.closed && c.closeDate ? c.closeDate : c.created;
+  list.sort((a, b) => String(dt(b)).localeCompare(String(dt(a))));
+  $('al-sum').textContent = money(sum(list, c => c.amount));
+  $('al-sum-l').textContent = AF === 'month' ? 'נמכר החודש' : AF === 'open' ? 'בהצעות פתוחות' : 'סכום כל העסקאות';
+  $('al-cnt').textContent = list.length;
+  if (!list.length) { $('al-list').innerHTML = '<div class="empty">אין לקוחות להצגה.</div>'; return; }
+  const st = c => c.stage === STG.closed ? '<span class="badge b-ok">סגרה</span>' + (c.paid === 'כן' ? '' : '<span class="badge">עוד לא שילמה</span>') : c.stage === STG.open ? '<span class="badge b-open">הצעה</span>' : '<span class="badge">לא מעוניינת</span>';
+  let h = list.slice(0, 300).map(c => '<div class="item"><div class="n">' + esc(c.cust) + st(c) + '</div><div class="a">' + money(c.amount) + '</div><div class="d">' + esc(c.niche) + (c.what ? ' · ' + esc(c.what) : '') + (c.phone ? ' · <span class="phone">' + esc(c.phone) + '</span>' : '') + '</div><div class="p">' + esc(c.emp) + ' · ' + (c.stage === STG.open && c.follow ? 'לחזור: ' + shortDT(c.follow) : shortD(dt(c))) + '</div></div>').join('');
+  if (list.length > 300) h += '<div class="empty">ועוד ' + (list.length - 300) + '. אפשר לצמצם בעזרת החיפוש.</div>';
+  $('al-list').innerHTML = h;
+}
+$('al-filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { AF = b.dataset.f; drawAllCards(); } });
+$('al-q').addEventListener('input', () => drawAllCards());
 
 /* ---------- חיזוקים ומוטיבציה ---------- */
 const first = () => (ME || '').split(' ')[0];
@@ -880,7 +929,7 @@ function mgrIn() {
   MP = $('mg-pass').value.trim(); if (!MP) return;
   MD = null; $('mg-err').textContent = '';
   $('mg-month').textContent = monthName(MM); $('mg-upd').textContent = 'טוען נתונים...';
-  ['kpis', 'ch-niche', 'ch-pace', 'lg-pace', 'tb-emp', 'tb-meet', 'tb-stud', 'tb-open'].forEach(i => $(i).innerHTML = '');
+  ['kpis', 'ch-niche', 'ch-pace', 'lg-pace', 'tb-emp', 'tb-meet', 'tb-stud', 'tb-open', 'tb-dup'].forEach(i => $(i).innerHTML = '');
   $('kpis').innerHTML = '<div class="empty" style="grid-column:1/-1;font-size:18px">טוען את הנתונים, עוד כמה שניות...</div>';
   go('s-mgr');
   const pass = MP;
@@ -921,7 +970,7 @@ function drawDash() {
     ['לחזור אליהן', late.length, 'לקוחות שמועד החזרה שלהן עבר']
   ];
   $('kpis').innerHTML = k.map(x => '<div class="kpi"><div class="l">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="c">' + x[2] + '</div></div>').join('');
-  drawNiche(cur); drawPace(cur, prev); drawEmpTable(cur); drawMeetTable(); drawStudTable(); drawOpen(open);
+  drawNiche(cur); drawPace(cur, prev); drawEmpTable(cur); drawMeetTable(); drawStudTable(); drawOpen(open); drawDups();
 }
 function tipAt(box, html, x, y) { let t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); } t.innerHTML = html; t.style.opacity = 1; const w = box.clientWidth; t.style.left = Math.min(Math.max(x - t.offsetWidth / 2, 0), w - t.offsetWidth) + 'px'; t.style.top = (y - t.offsetHeight - 10) + 'px'; }
 function tipOff(box) { const t = box.querySelector('.tip'); if (t) t.style.opacity = 0; }
@@ -995,6 +1044,35 @@ function drawOpen(open) {
   rows.slice(0, 60).forEach(c => { const late = c.follow && c.follow <= nowS; h += '<tr><td>' + (late ? '<span class="badge b-late">' + shortDT(c.follow) + '</span>' : shortDT(c.follow)) + '</td><td>' + esc(c.cust) + '</td><td class="phone">' + esc(c.phone) + '</td><td>' + esc(c.niche) + '</td><td>' + esc(c.emp) + '</td><td class="num">' + money(c.amount) + '</td></tr>'; });
   if (rows.length > 60) h += '<tr><td colspan="6" class="note">ועוד ' + (rows.length - 60) + ' הצעות. הרשימה המלאה בגיליון.</td></tr>';
   $('tb-open').innerHTML = h + '</tbody></table>';
+}
+// לקוחה שנרשמה אצל יותר מעובדת אחת: אותו טלפון (9 הספרות האחרונות) או אותו שם מלא (שתי מילים לפחות)
+const normPhone = p => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 9 ? d.slice(-9) : ''; };
+const normName = n => { const t = String(n || '').replace(/['"״׳.\-]/g, ' ').replace(/\s+/g, ' ').trim(); return t.split(' ').length >= 2 ? t : ''; };
+function findDups(cards) {
+  const par = cards.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i])), seen = {};
+  cards.forEach((c, i) => {
+    const ks = [];
+    if (normPhone(c.phone)) ks.push('p' + normPhone(c.phone));
+    if (normName(c.cust)) ks.push('n' + normName(c.cust));
+    ks.forEach(k => { if (seen[k] != null) par[f(i)] = f(seen[k]); else seen[k] = i; });
+  });
+  const g = {};
+  cards.forEach((c, i) => { const r = f(i); (g[r] = g[r] || []).push(c); });
+  const near = a => a.some(x => a.some(y => x.emp !== y.emp && Math.abs(new Date(x.created) - new Date(y.created)) <= 60 * 864e5));
+  return Object.keys(g).map(k => g[k]).filter(a => a.length > 1 && near(a))
+    .map(a => a.sort((x, y) => String(x.created).localeCompare(String(y.created))))
+    .sort((a, b) => String(b[b.length - 1].created).localeCompare(String(a[a.length - 1].created)));
+}
+function drawDups() {
+  const groups = findDups(MD.cards);
+  if (!groups.length) { $('tb-dup').innerHTML = '<div class="empty">לא נמצאו לקוחות שנרשמו אצל יותר מעובדת אחת.</div>'; return; }
+  const st = c => c.stage === STG.closed ? 'סגרה' : c.stage === STG.open ? 'הצעה' : 'לא מעוניינת';
+  let h = '<table><thead><tr><th>לקוחה</th><th>טלפון</th><th>עובדת</th><th>נרשמה ב־</th><th>תחום</th><th class="num">סכום</th><th>מצב</th></tr></thead><tbody>';
+  groups.slice(0, 40).forEach(a => a.forEach((c, i) => {
+    h += '<tr' + (i ? '' : ' style="border-top:2px solid #CFC7B0"') + '><td>' + esc(c.cust) + '</td><td class="phone">' + esc(c.phone) + '</td><td><b>' + esc(c.emp) + '</b></td><td>' + shortD(c.created) + '</td><td>' + esc(c.niche) + '</td><td class="num">' + money(c.amount) + '</td><td>' + st(c) + '</td></tr>';
+  }));
+  if (groups.length > 40) h += '<tr><td colspan="7" class="note">ועוד ' + (groups.length - 40) + ' מקרים. הרשימה המלאה בגיליון.</td></tr>';
+  $('tb-dup').innerHTML = h + '</tbody></table>';
 }
 
 /* ---------- התחלה ---------- */
