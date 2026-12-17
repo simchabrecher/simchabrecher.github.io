@@ -71,11 +71,16 @@ h1{font-weight:300;font-size:30px;margin:4px 0}
 .save:disabled{opacity:.6;cursor:wait}
 .cancel{width:100%;background:none;border:none;color:var(--muted);margin-top:8px;font-size:15px;text-decoration:underline}
 .cancel.del{color:#B3261E}
-.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
-.strip button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;min-width:66px;text-align:center;font:inherit;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer}
-.strip button small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
-.strip button.on{background:var(--gold);border-color:var(--gold);color:#fff}
-.strip button.on small{color:#fff}
+.daygrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.daygrid .dh{text-align:center;font-size:13px;color:var(--muted);padding-bottom:2px}
+.daygrid button,.timegrid button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;text-align:center;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;min-width:0}
+.daygrid button small{display:block;font-size:11px;font-weight:400;color:var(--gold-dark);line-height:1.1}
+.daygrid button:disabled{opacity:.3;cursor:default}
+.daygrid button.on,.timegrid button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.daygrid button.on small{color:#fff}
+.daygrid .other{grid-column:1/-1;background:none;border:none;color:var(--gold-dark);text-decoration:underline;font-weight:500;padding:4px}
+.timegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.timegrid .other{grid-column:1/-1;background:none;border:none;color:var(--gold-dark);text-decoration:underline;font-weight:500;padding:4px}
 .when-sum{background:var(--gold-soft);color:var(--gold-dark);border-radius:12px;padding:10px 14px;font-weight:600;margin:4px 0 14px}
 .acts .del{color:#B3261E;border-color:#E8B4AF}
 .remember{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;color:var(--muted);font-size:15px}
@@ -314,8 +319,8 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
           <div class="field"><label>שם הלקוחה</label><input class="inp" id="m-cust" autocomplete="off"></div>
           <div class="field"><label>טלפון</label><input class="inp phone" id="m-phone" inputmode="tel" autocomplete="off" placeholder="050-0000000"></div>
         </div>
-        <div class="field"><label>באיזה יום הפגישה?</label><div class="strip" id="m-day"></div><input class="inp hide" id="m-otherday" type="date" style="margin-top:8px"></div>
-        <div class="field"><label>באיזו שעה?</label><div class="strip" id="m-hour"></div><input class="inp hide" id="m-othertime" type="time" step="300" style="margin-top:8px"></div>
+        <div class="field"><label>באיזה יום הפגישה?</label><div class="daygrid" id="m-day"></div><input class="inp hide" id="m-otherday" type="date" style="margin-top:8px"></div>
+        <div class="field"><label>באיזו שעה?</label><div class="timegrid" id="m-hour"></div><input class="inp hide" id="m-othertime" type="time" step="300" style="margin-top:8px"></div>
         <div class="when-sum hide" id="m-when-l"></div>
         <input type="hidden" id="m-when">
         <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="m-notes" autocomplete="off"></div>
@@ -936,40 +941,44 @@ let MEDIT = null, MW = {};
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 // בחירת מועד בלחיצות: יום, שעה ודקות. בלי חלון תאריך של הטלפון שצריך לסגור.
 function drawWhen() {
-  const days = [], d0 = new Date(); d0.setHours(12, 0, 0, 0);
-  for (let i = 0; days.length < 14; i++) { const d = new Date(d0); d.setDate(d.getDate() + i); if (d.getDay() === 6) continue; days.push([localISO(d).slice(0, 10), i === 0 ? 'היום' : i === 1 ? 'מחר' : 'יום ' + DAYS[d.getDay()], d.getDate() + '.' + (d.getMonth() + 1)]); }
-  const inList = days.some(x => x[0] === MW.day);
-  $('m-day').innerHTML = days.map(x => '<button type="button" class="' + (MW.day === x[0] ? 'on' : '') + '" data-d="' + x[0] + '"><small>' + x[1] + '</small>' + x[2] + '</button>').join('')
-    + '<button type="button" class="' + (MW.day && !inList ? 'on' : '') + '" data-d="other"><small>' + (MW.day && !inList ? 'נבחר' : 'תאריך') + '</small>' + (MW.day && !inList ? shortD(MW.day) : 'אחר') + '</button>';
-  const slots = []; for (let h = 8; h <= 21; h++) { slots.push(pad2(h) + ':00'); slots.push(pad2(h) + ':30'); }
+  // לוח של שלושה שבועות (ראשון עד שישי), ושעות כל חצי שעה. הכול גלוי, בלי לגלול הצידה.
+  const today = todayStr(), st = new Date(); st.setHours(12, 0, 0, 0); st.setDate(st.getDate() - st.getDay());
+  let h = DAYS.slice(0, 6).map(d => '<div class="dh">' + d + '</div>').join(''), seen = false;
+  for (let w = 0; w < 3; w++) for (let k = 0; k < 6; k++) {
+    const d = new Date(st); d.setDate(st.getDate() + w * 7 + k); const iso = localISO(d).slice(0, 10);
+    if (iso === MW.day) seen = true;
+    const lbl = iso === today ? 'היום' : (iso === localISO(new Date(Date.now() + 864e5)).slice(0, 10) ? 'מחר' : '');
+    h += '<button type="button" data-d="' + iso + '"' + (iso < today ? ' disabled' : '') + (MW.day === iso ? ' class="on"' : '') + '>' + d.getDate() + '.' + (d.getMonth() + 1) + (lbl ? '<small>' + lbl + '</small>' : '') + '</button>';
+  }
+  h += '<button type="button" class="other" data-d="other">' + (MW.day && !seen ? 'נבחר ' + shortD(MW.day) + ' · לבחור תאריך אחר' : 'תאריך רחוק יותר? לחצי כאן') + '</button>';
+  $('m-day').innerHTML = h;
+  const slots = []; for (let x = 8; x <= 21; x++) { slots.push(pad2(x) + ':00'); slots.push(pad2(x) + ':30'); }
   const inSlots = slots.indexOf(MW.t) >= 0;
-  $('m-hour').innerHTML = slots.map(t => '<button type="button" class="' + (MW.t === t ? 'on' : '') + '" data-t="' + t + '">' + t + '</button>').join('')
-    + '<button type="button" class="' + (MW.t && !inSlots ? 'on' : '') + '" data-t="other">' + (MW.t && !inSlots ? MW.t : 'שעה אחרת') + '</button>';
+  $('m-hour').innerHTML = slots.map(t => '<button type="button" data-t="' + t + '"' + (MW.t === t ? ' class="on"' : '') + '>' + t + '</button>').join('')
+    + '<button type="button" class="other" data-t="other">' + (MW.t && !inSlots ? 'נבחרה השעה ' + MW.t + ' · לבחור שעה אחרת' : 'שעה אחרת (למשל 10:15)? לחצי כאן') + '</button>';
   $('m-when').value = MW.day && MW.t ? MW.day + 'T' + MW.t : '';
   const dd = MW.day ? new Date(MW.day + 'T12:00') : null;
   $('m-when-l').textContent = MW.day ? '📅 ' + 'יום ' + DAYS[dd.getDay()] + ', ' + shortD(MW.day) + (MW.t ? ' בשעה ' + MW.t : ' · עכשיו בחרי שעה') : '';
   $('m-when-l').classList.toggle('hide', !MW.day);
 }
-function stripTo(id) { const el = $(id).querySelector('.on') || (id === 'm-hour' ? $(id).querySelector('[data-t="09:00"]') : null); if (el) $(id).scrollLeft = el.offsetLeft - $(id).offsetLeft - $(id).clientWidth / 2 + el.offsetWidth / 2; }
 $('m-day').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.d === 'other') { $('m-otherday').classList.remove('hide'); try { $('m-otherday').showPicker(); } catch (x) { $('m-otherday').focus(); } return; }
-  $('m-otherday').classList.add('hide'); MW.day = b.dataset.d; drawWhen(); stripTo('m-day'); stripTo('m-hour'); });
-['m-day', 'm-hour'].forEach(id => $(id).addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $(id).scrollBy({left: -e.deltaY}); e.preventDefault(); } }, {passive: false}));
+  $('m-otherday').classList.add('hide'); MW.day = b.dataset.d; drawWhen(); });
 $('m-otherday').addEventListener('change', e => { if (e.target.value) { MW.day = e.target.value; e.target.classList.add('hide'); drawWhen(); } });
 $('m-hour').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.t === 'other') { $('m-othertime').classList.remove('hide'); try { $('m-othertime').showPicker(); } catch (x) { $('m-othertime').focus(); } return; }
-  $('m-othertime').classList.add('hide'); MW.t = b.dataset.t; drawWhen(); stripTo('m-hour'); });
+  $('m-othertime').classList.add('hide'); MW.t = b.dataset.t; drawWhen(); });
 $('m-othertime').addEventListener('change', e => { if (e.target.value) { MW.t = e.target.value.slice(0, 5); drawWhen(); } });
 function resetMeet() {
   ['m-cust', 'm-phone', 'm-notes', 'm-otherday', 'm-othertime'].forEach(i => $(i).value = ''); $('m-otherday').classList.add('hide'); $('m-othertime').classList.add('hide'); $('m-miss').textContent = '';
-  MEDIT = null; MW = {}; drawWhen(); setTimeout(() => { stripTo('m-day'); stripTo('m-hour'); }, 0);
+  MEDIT = null; MW = {}; drawWhen();
   $('m-save').textContent = 'שמירת הפגישה'; $('m-cancel').classList.add('hide'); $('m-editflag').classList.add('hide');
 }
 function editMeet(id) {
   const m = DATA.meets.find(x => x.id === id); if (!m) return;
   if (m._pending) { toast('הפגישה עוד נשמרת, רגע אחד'); return; }
   MEDIT = m; $('m-cust').value = m.cust; $('m-phone').value = m.phone; $('m-notes').value = m.notes || '';
-  const w = String(m.when || ''); MW = w ? {day: w.slice(0, 10), t: w.slice(11, 16) || ''} : {}; drawWhen(); setTimeout(() => { stripTo('m-day'); stripTo('m-hour'); }, 0);
+  const w = String(m.when || ''); MW = w ? {day: w.slice(0, 10), t: w.slice(11, 16) || ''} : {}; drawWhen();
   $('m-save').textContent = 'שמירת השינויים'; $('m-cancel').classList.remove('hide');
   $('m-editflag').textContent = 'את מעדכנת את הפגישה עם ' + m.cust + '.'; $('m-editflag').classList.remove('hide');
   window.scrollTo({top: 0, behavior: 'smooth'});
