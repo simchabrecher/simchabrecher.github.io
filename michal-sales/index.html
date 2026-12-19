@@ -203,6 +203,25 @@ td.num,th.num{text-align:left;font-variant-numeric:tabular-nums;white-space:nowr
 tr:last-child td{border-bottom:none}
 tr.total td{font-weight:700;background:var(--gold-soft)}
 .note{font-size:13px;color:var(--muted)}
+#s-mgr th{white-space:normal;line-height:1.25}
+#s-mgr td.note{min-width:140px}
+/* בטלפון: כל שורה בטבלה הופכת לכרטיס, בלי לגלול הצידה */
+@media (max-width:700px){
+  #s-mgr .scroll{overflow:visible}
+  #s-mgr table,#s-mgr tbody,#s-mgr tr,#s-mgr td{display:block;width:100%}
+  #s-mgr thead{display:none}
+  #s-mgr tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:#fff;display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+  #s-mgr td:first-child,#s-mgr td.note,#s-mgr td[colspan]{grid-column:1/-1}
+  #s-mgr tr.total{background:var(--gold-soft)}
+  #s-mgr tr.total td{background:none}
+  #s-mgr td{border:none;padding:3px 0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;text-align:left;white-space:nowrap}
+  #s-mgr td::before{content:attr(data-label);color:var(--muted);font-size:13px;font-weight:600;text-align:right;flex:1 1 auto;white-space:normal}
+  #s-mgr td:first-child{font-weight:700;font-size:16px;text-align:right}
+  #s-mgr td:first-child::before{content:none}
+  #s-mgr td.note{display:block;text-align:right;min-width:0;white-space:normal}
+  #s-mgr td.note::before{display:block}
+  #s-mgr td:empty{display:none}
+}
 .mgr-login{max-width:380px;margin:0 auto;padding:56px 20px;text-align:center}
 </style>
 </head>
@@ -1103,7 +1122,7 @@ function drawDash() {
     ['לחזור אליהן', late.length, 'לקוחות שמועד החזרה שלהן עבר']
   ];
   $('kpis').innerHTML = k.map(x => '<div class="kpi"><div class="l">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="c">' + x[2] + '</div></div>').join('');
-  drawNiche(cur); drawPace(cur, prev); drawEmpTable(cur); drawMeetTable(); drawStudTable(); drawOpen(open); drawDups();
+  drawNiche(cur); drawPace(cur, prev); drawEmpTable(cur); drawMeetTable(); drawStudTable(); drawOpen(open); drawDups(); labelTables();
 }
 function tipAt(box, html, x, y) { let t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); } t.innerHTML = html; t.style.opacity = 1; const w = box.clientWidth; t.style.left = Math.min(Math.max(x - t.offsetWidth / 2, 0), w - t.offsetWidth) + 'px'; t.style.top = (y - t.offsetHeight - 10) + 'px'; }
 function tipOff(box) { const t = box.querySelector('.tip'); if (t) t.style.opacity = 0; }
@@ -1157,7 +1176,7 @@ function drawEmpTable(cur) {
 function drawMeetTable() {
   const ms = MD.meets.filter(m => (m.when || m.created || '').slice(0, 7) === MM);
   const emps = MD.staff.filter(s => ms.some(m => m.emp === s.name) || s.showMeet);
-  let h = '<table><thead><tr><th>עובדת</th><th class="num">תואמו</th>' + BOOT.meet.map(x => '<th class="num">' + esc(x === BOOT.meet[0] ? 'ממתינות לעדכון' : x) + '</th>').join('') + '</tr></thead><tbody>';
+  let h = '<table><thead><tr><th>עובדת</th><th class="num">תואמו</th>' + BOOT.meet.map(x => '<th class="num">' + esc(x === BOOT.meet[0] ? 'ממתינות לעדכון' : x === BOOT.meet[3] ? 'נסגרה' : x) + '</th>').join('') + '</tr></thead><tbody>';
   emps.forEach(s => { const mm = ms.filter(m => m.emp === s.name); h += '<tr><td>' + esc(s.name) + '</td><td class="num">' + mm.length + '</td>' + BOOT.meet.map(x => '<td class="num">' + mm.filter(m => m.status === x).length + '</td>').join('') + '</tr>'; });
   $('tb-meet').innerHTML = emps.length ? h + '</tbody></table>' : '<div class="empty">אין פגישות בחודש הזה.</div>';
 }
@@ -1195,6 +1214,13 @@ function findDups(cards) {
   return Object.keys(g).map(k => g[k]).filter(a => a.length > 1 && near(a))
     .map(a => a.sort((x, y) => String(x.created).localeCompare(String(y.created))))
     .sort((a, b) => String(b[b.length - 1].created).localeCompare(String(a[a.length - 1].created)));
+}
+// לכל תא נשמר שם העמודה, כדי שבטלפון אפשר להציג כל שורה ככרטיס עם כותרות
+function labelTables() {
+  document.querySelectorAll('#s-mgr table').forEach(t => {
+    const hs = Array.from(t.querySelectorAll('thead th')).map(th => th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr => Array.from(tr.children).forEach((td, i) => { if (hs[i] && !td.hasAttribute('colspan')) td.setAttribute('data-label', hs[i]); }));
+  });
 }
 function drawDups() {
   const groups = findDups(MD.cards);
