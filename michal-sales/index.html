@@ -119,6 +119,7 @@ h1{font-weight:300;font-size:30px;margin:4px 0}
 .item .acts{grid-column:1/-1;display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .item .acts button{font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;color:var(--ink)}
 .item .acts button:hover{border-color:var(--gold)}
+.item .acts button.adv{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-dark);font-weight:600}
 .badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-right:6px;font-weight:600;background:#EEE;color:var(--muted)}
 .b-open{background:#FFF2E5;color:var(--warn)}
 .b-ok{background:var(--ok-soft);color:var(--ok)}
@@ -502,6 +503,10 @@ const todayStr = () => localISO(new Date()).slice(0, 10);
 const curMonth = () => todayStr().slice(0, 7);
 const shortD = s => s ? Number(s.slice(8, 10)) + '.' + Number(s.slice(5, 7)) : '';
 const shortDT = s => s ? shortD(s) + (s.length > 10 ? ' ' + s.slice(11, 16) : '') : '';
+// טלפון תקין: נייד או 07 = 10 ספרות, נייח = 9 ספרות. מקבלים גם 972+.
+const phoneDigits = p => { let d = String(p || '').replace(/\D/g, ''); if (d.indexOf('972') === 0) d = '0' + d.slice(3); return d; };
+const phoneBad = p => { const d = phoneDigits(p); return !!d && !(/^0[57]\d{8}$/.test(d) || /^0[2-489]\d{7}$/.test(d)); };
+const PHONE_MSG = 'מספר הטלפון לא תקין. נייד: 10 ספרות (למשל 050-1234567). נייח: 9 ספרות (למשל 02-1234567).';
 const num = v => Number(String(v || '').replace(/[^\d.]/g, '')) || 0;
 
 function go(id) {
@@ -740,6 +745,7 @@ function missCard() {
   if (!F.niche) m.push('תחום');
   if (!$('f-cust').value.trim()) m.push('שם הלקוחה');
   if (F.stage === STG.open && !$('f-phone').value.trim()) m.push('טלפון');
+  else if (phoneBad($('f-phone').value)) m.push('טלפון תקין (נייד 10 ספרות, נייח 9)');
   if (!num($('f-amt').value)) m.push('סכום');
   if (F.stage === STG.closed && F.paid === 'כן' && !F.pay) m.push('איך שילמה');
   if (F.stage === STG.open && !$('f-follow').value) m.push('מתי לחזור אליה');
@@ -989,6 +995,7 @@ function wizWho() {
   W.cust = $('w-cust').value.trim(); W.phone = $('w-phone').value.trim(); W.what = $('w-what').value.trim();
   if (!W.cust) { $('w-miss').textContent = 'צריך לכתוב את שם הלקוחה'; $('w-cust').focus(); return; }
   if (W.stage === STG.open && !W.phone) { $('w-miss').textContent = 'בהצעה צריך טלפון, כדי לחזור אליה'; $('w-phone').focus(); return; }
+  if (phoneBad(W.phone)) { $('w-miss').textContent = PHONE_MSG; $('w-phone').focus(); return; }
   wizNext();
 }
 function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; } W.amount = a; wizNext(); }
@@ -1059,7 +1066,7 @@ function editMeet(id) {
 function saveMeet() {
   const m = {cust: $('m-cust').value.trim(), phone: $('m-phone').value.trim(), when: $('m-when').value, notes: $('m-notes').value.trim(), status: MEDIT ? MEDIT.status : BOOT.meet[0]};
   if (MEDIT) m.id = MEDIT.id;
-  const miss = []; if (!m.cust) miss.push('שם הלקוחה'); if (!m.phone) miss.push('טלפון'); if (!m.when) miss.push(MW.day ? 'שעת הפגישה' : 'יום ושעת הפגישה');
+  const miss = []; if (!m.cust) miss.push('שם הלקוחה'); if (!m.phone) miss.push('טלפון'); else if (phoneBad(m.phone)) miss.push('טלפון תקין (נייד 10 ספרות, נייח 9)'); if (!m.when) miss.push(MW.day ? 'שעת הפגישה' : 'יום ושעת הפגישה');
   if (miss.length) { $('m-miss').textContent = 'חסר: ' + miss.join(', '); return; }
   const nowS = localISO(new Date()), created = MEDIT ? MEDIT.created : nowS;
   toast(MEDIT ? 'הפגישה עודכנה ✓' : 'הפגישה נשמרה ✓'); resetMeet();
@@ -1112,13 +1119,14 @@ function editStud(id) {
 }
 const SSTG = () => BOOT.studStage || ['הצעת מחיר', 'נרשמה, עוד לא שילמה', 'נרשמה ושילמה'];
 const SSTG_ICON = ['📝', '✍️', '✅'];
+const rank0 = x => x.stage === SSTG()[0];
 function drawSStage() { $('s-stage').innerHTML = SSTG().map((v, i) => '<button type="button" class="chip' + (SF.stage === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + SSTG_ICON[i] + ' ' + esc(v) + '</button>').join(''); }
 $('s-stage').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { SF.stage = b.dataset.v; drawSStage(); } });
 function drawCourse() { $('s-course').innerHTML = BOOT.courses.map(v => '<button type="button" class="chip' + (SF.course === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join(''); }
 $('s-course').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { SF.course = b.dataset.v; drawCourse(); } });
 function saveStud() {
   const x = {name: $('s-name').value.trim(), phone: $('s-phone').value.trim(), course: SF.course, stage: SF.stage, date: $('s-date').value, notes: $('s-notes').value.trim()};
-  const miss = []; if (!x.name) miss.push('שם התלמידה'); if (!x.course) miss.push('קורס'); if (!x.stage) miss.push('השלב'); if (x.stage === SSTG()[0] && !x.phone) miss.push('טלפון (בהצעת מחיר, כדי לחזור אליה)');
+  const miss = []; if (!x.name) miss.push('שם התלמידה'); if (!x.course) miss.push('קורס'); if (!x.stage) miss.push('השלב'); if (x.stage === SSTG()[0] && !x.phone) miss.push('טלפון (בהצעת מחיר, כדי לחזור אליה)'); else if (phoneBad(x.phone)) miss.push('טלפון תקין (נייד 10 ספרות, נייח 9)');
   if (miss.length) { $('s-miss').textContent = 'חסר: ' + miss.join(', '); return; }
   if (SEDIT) x.id = SEDIT.id;
   toast(SEDIT ? 'הרישום עודכן ✓' : 'התלמידה נשמרה ✓'); resetStud();
@@ -1128,13 +1136,14 @@ function drawStuds() {
   const G = SSTG(), stg = x => x.stage || G[1], rank = x => G.indexOf(stg(x));
   const ss = (DATA.studs || []).slice().sort((a, b) => rank(a) - rank(b) || String(b.created).localeCompare(String(a.created)));
   $('st-cnt').textContent = ss.filter(x => rank(x) > 0 && String(x.created).slice(0, 7) === curMonth()).length; $('st-open').textContent = ss.filter(x => rank(x) === 0).length;
-  $('s-list').innerHTML = ss.length ? ss.map(x => { const r = rank(x), nx = r >= 0 && r < 2 ? G[r + 1] : '';
+  const SBTN = ['', '✍️ נרשמה, עוד לא שילמה', '✅ נרשמה ושילמה'];
+  $('s-list').innerHTML = ss.length ? ss.map(x => { const r = rank(x);
     return '<div class="item' + (r === 0 ? ' late' : '') + '"><div class="n">' + esc(x.name) + (x._pending ? pendTag : '') + '</div><div class="a">' + shortD(x.created) + '</div><div class="d">' + esc(x.course) + (x.phone ? ' · <span class="phone">' + esc(x.phone) + '</span>' : '') + '<br>' + (SSTG_ICON[r] || '') + ' ' + esc(stg(x)) + '</div><div></div><div class="acts">'
-      + (x._pending ? '' : (nx ? '<button data-id="' + esc(x.id) + '" data-n="' + esc(nx) + '">' + SSTG_ICON[r + 1] + ' ' + (r === 0 ? 'נרשמה' : 'שילמה') + '</button>' : '') + '<button data-id="' + esc(x.id) + '" data-e="1">✏️ עריכה</button><button class="del" data-id="' + esc(x.id) + '" data-x="1">🗑️ מחיקה</button>') + '</div></div>'; }).join('') : (LOADING ? loadingRow : '<div class="empty">עוד אין תלמידות.</div>');
+      + (x._pending ? '' : [1, 2].filter(i => i > r).map(i => '<button class="adv" data-id="' + esc(x.id) + '" data-n="' + esc(G[i]) + '">' + (r === 1 ? '✅ שילמה' : SBTN[i]) + '</button>').join('') + '<button data-id="' + esc(x.id) + '" data-e="1">✏️ עריכה</button><button class="del" data-id="' + esc(x.id) + '" data-x="1">🗑️ מחיקה</button>') + '</div></div>'; }).join('') : (LOADING ? loadingRow : '<div class="empty">עוד אין תלמידות.</div>');
 }
 $('s-list').addEventListener('click', e => { const b = e.target.closest('.acts button'); if (!b) return;
   const x = DATA.studs.find(y => y.id === b.dataset.id); if (!x) return;
-  if (b.dataset.n) { const o = {id: x.id, name: x.name, phone: x.phone || '', course: x.course, stage: b.dataset.n, date: b.dataset.n === SSTG()[1] ? todayStr() : String(x.created).slice(0, 10), notes: x.notes || ''};
+  if (b.dataset.n) { const o = {id: x.id, name: x.name, phone: x.phone || '', course: x.course, stage: b.dataset.n, date: rank0(x) ? todayStr() : String(x.created).slice(0, 10), notes: x.notes || ''};
     toast(b.dataset.n === SSTG()[2] ? 'שילמה ✓' : 'נרשמה ✓'); enqueue('saveStudent', 'studs', o, Object.assign({}, o, {created: o.date})); return; }
   if (b.dataset.e) editStud(b.dataset.id); else delItem('studs', b.dataset.id, x.name);
 });
