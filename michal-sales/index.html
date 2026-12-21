@@ -802,7 +802,8 @@ function drawCards() {
     else badge = '<span class="badge b-ok">סגרה</span>' + (c.started === 'כן' ? '<span class="badge b-ok">התחילה טיפול</span>' : '');
     if (c._pending) badge += pendTag;
     const sub = c.stage === STG.open ? (c.follow ? 'לחזור: ' + shortDT(c.follow) : '') : (c.stage === STG.closed ? (c.paid === 'כן' ? 'שולם ' + money(c.paidAmt) + (c.pay ? ' · ' + esc(c.pay) : '') : 'עוד לא שילמה') : '');
-    const acts = c._pending ? '' : '<div class="acts"><button type="button" data-id="' + esc(c.id) + '" data-e="1">✏️ עריכה</button><button type="button" class="del" data-id="' + esc(c.id) + '" data-x="1">🗑️ מחיקה</button></div>';
+    const q = c.stage === STG.open ? [['c', '✍️ סגרה, עוד לא שילמה'], ['cp', '✅ סגרה ושילמה']] : (c.stage === STG.closed && c.paid !== 'כן' ? [['p', '✅ שילמה']] : []);
+    const acts = c._pending ? '' : '<div class="acts">' + q.map(x => '<button type="button" class="adv" data-id="' + esc(c.id) + '" data-q="' + x[0] + '">' + x[1] + '</button>').join('') + '<button type="button" data-id="' + esc(c.id) + '" data-e="1">✏️ עריכה</button><button type="button" class="del" data-id="' + esc(c.id) + '" data-x="1">🗑️ מחיקה</button></div>';
     return '<div class="item click' + (isLate(c) ? ' late' : '') + '" data-id="' + esc(c.id) + '"><div class="n">' + esc(c.cust) + badge + '</div><div class="a">' + money(c.amount) + '</div><div class="d">' + esc(c.niche) + (c.what ? ' · ' + esc(c.what) : '') + (c.phone ? ' · <span class="phone">' + esc(c.phone) + '</span>' : '') + '</div><div class="p">' + sub + '</div>' + acts + '</div>';
   }).join('');
 }
@@ -810,7 +811,19 @@ $('c-filter').addEventListener('click', e => { const b = e.target.closest('butto
 $('c-list').addEventListener('click', e => {
   const x = e.target.closest('.acts button[data-x]');
   if (x) { const c = DATA.cards.find(y => y.id === x.dataset.id); if (c) delItem('cards', c.id, c.cust); return; }
+  const q = e.target.closest('.acts button[data-q]');
+  if (q) { quickCard(q.dataset.id, q.dataset.q); return; }
   const b = e.target.closest('.item'); if (b) editCard(b.dataset.id); });
+// מעבר מהיר מהצעה ללקוחה שסגרה או שילמה: פותחים את הכרטיס עם השלב החדש כבר מסומן, כדי שתבדוק סכום ואופן תשלום ותשמור.
+// הבונוס נספר לפי החודש שבו הלקוחה גם סגרה וגם שילמה (השרת קובע את זה לפי תאריך השמירה), לא לפי החודש של ההצעה.
+function quickCard(id, q) {
+  editCard(id); if (!F.id) return;
+  F.stage = STG.closed;
+  if (q === 'cp' || q === 'p') { F.paid = 'כן'; if (!$('f-paidAmt').value) $('f-paidAmt').value = $('f-amt').value; } else F.paid = 'לא';
+  renderCard();
+  $('f-edit').textContent = (q === 'c' ? F.cust0 + ' סגרה ועוד לא שילמה.' : F.cust0 + (q === 'p' ? ' שילמה.' : ' סגרה ושילמה.')) + ' בדקי את הסכום' + (q === 'c' ? '' : ' ואיך שילמה') + ', ולחצי "שמירה".';
+  setTimeout(() => $('f-save').scrollIntoView({behavior: 'smooth', block: 'center'}), 250);
+}
 
 
 /* ---------- כל הלקוחות (צפייה בלבד) ---------- */
