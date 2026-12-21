@@ -430,7 +430,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
         </div>
         <div class="when-sum hide" id="ab-sum"></div>
         <div id="ab-sick" class="field"><label>אישור מחלה</label>
-          <label class="filebtn"><input type="file" id="ab-file" accept="image/*,application/pdf" style="display:none"><span id="ab-fname">📎 לצלם או לצרף את האישור</span></label>
+          <label class="filebtn"><input type="file" id="ab-file" accept="image/*,application/pdf" style="display:none"><span id="ab-fname">📎 לצלם או לצרף את האישור (תמונה או PDF)</span></label>
           <p class="cap" style="margin:6px 0 0">אין עדיין אישור? אפשר לשמור עכשיו ולצרף אחר כך.</p></div>
         <div id="ab-vac">
           <div class="field"><label>מה הסיבה?</label><div class="chips" id="ab-reason"></div></div>
@@ -1207,7 +1207,7 @@ function drawAbs() {
     if (AB.from) $('ab-sum').textContent = (k === 'מחלה' ? '🤒 מחלה: ' : '🌴 חופש: ') + rangeTxt(AB.from, AB.to) + ' · ' + workDays(AB.from, AB.to) + ' ימי עבודה (בלי שבת)';
     $('ab-reason').innerHTML = VREASON().map(v => '<button type="button" class="chip' + (AB.reason === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
     $('ab-pay').innerHTML = VPAY().map(v => '<button type="button" class="chip' + (AB.pay === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
-    $('ab-fname').textContent = AB.file ? '✓ צורף: ' + AB.file.name + ' (לחיצה להחלפה)' : '📎 לצלם או לצרף את האישור';
+    $('ab-fname').textContent = AB.file ? '✓ צורף: ' + AB.file.name + ' (לחיצה להחלפה)' : '📎 לצלם או לצרף את האישור (תמונה או PDF)';
     $('ab-notes-l').innerHTML = (k === 'חופש' ? 'מה זה היה?' : 'הערות') + ' <small>(לא חובה)</small>';
   }
   $('ab-save').textContent = ABSAVING ? 'שומר...' : AB.id ? 'שמירת האישור' : 'שמירת הדיווח';
@@ -1234,14 +1234,33 @@ $('ab-days').addEventListener('click', e => {
 $('ab-reason').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { AB.reason = b.dataset.v; drawAbs(); } });
 $('ab-pay').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { AB.pay = b.dataset.v; drawAbs(); } });
 $('ab-cancel').addEventListener('click', abReset);
+// PDF: הדפים הראשונים (עד 3) הופכים בטלפון לתמונה אחת, ונשמרים כמו צילום. הספרייה נטענת רק כשבוחרים PDF.
+async function pdfToJpeg(f) {
+  const lib = await import('./pdfjs/pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc = new URL('./pdfjs/pdf.worker.min.mjs', location.href).href;
+  const doc = await lib.getDocument({data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false, enableXfa: false}).promise;
+  try {
+    const pages = []; for (let i = 1; i <= Math.min(doc.numPages, 3); i++) pages.push(await doc.getPage(i));
+    const out = [];
+    for (const p of pages) {
+      const v1 = p.getViewport({scale: 1}), k = Math.min(3, Math.sqrt(950000 / (v1.width * v1.height)));
+      const vp = p.getViewport({scale: k}), t = document.createElement('canvas'); t.width = Math.floor(vp.width); t.height = Math.floor(vp.height);
+      const tx = t.getContext('2d'); tx.fillStyle = '#fff'; tx.fillRect(0, 0, t.width, t.height);
+      await p.render({canvasContext: tx, viewport: vp}).promise; out.push(t.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    }
+    return out;
+  } finally { doc.destroy(); }
+}
 // אישור מחלה: תמונה מוקטנת בטלפון לפני השליחה, כדי שתעלה מהר. PDF נשלח כמו שהוא.
 $('ab-file').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   $('ab-miss').textContent = '';
-  const done = (type, b64) => { AB.file = {type: type, b64: b64, name: f.name || 'אישור'}; drawAbs(); };
-  if (f.type === 'application/pdf') {
-    if (f.size > 4.5e6) { $('ab-miss').textContent = 'הקובץ גדול מדי. אפשר לצלם את האישור במקום.'; return; }
-    const r = new FileReader(); r.onload = () => done('application/pdf', String(r.result).split(',')[1]); r.readAsDataURL(f); return;
+  const done = (type, b64, more) => { AB.file = {type: type, b64: b64, more: more || [], name: f.name || 'אישור'}; drawAbs(); };
+  if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')) {
+    if (f.size > 20e6) { $('ab-miss').textContent = 'הקובץ גדול מדי. אפשר לצלם את האישור במקום.'; return; }
+    $('ab-fname').textContent = '⏳ פותחת את ה־PDF...';
+    pdfToJpeg(f).then(a => done('image/jpeg', a[0], a.slice(1))).catch(err => { console.error(err); drawAbs(); $('ab-miss').textContent = 'לא הצלחנו לפתוח את ה־PDF. אפשר לצלם את האישור במקום.'; });
+    return;
   }
   if (!/^image\//.test(f.type)) { $('ab-miss').textContent = 'אפשר לצרף רק תמונה או PDF'; return; }
   const img = new Image(), url = URL.createObjectURL(f);
@@ -1262,7 +1281,7 @@ $('ab-save').addEventListener('click', () => {
   if (AB.kind === 'חופש' && !AB.pay) miss.push('אם לנצל ימי חופשה');
   if (AB.id && !AB.file) miss.push('האישור');
   if (miss.length) { $('ab-miss').textContent = 'חסר: ' + miss.join(', '); return; }
-  const o = {id: AB.id || '', kind: AB.kind, from: AB.from, to: AB.to, reason: AB.reason || '', pay: AB.pay || '', notes: $('ab-notes').value.trim(), file: AB.file ? {type: AB.file.type, b64: AB.file.b64} : null};
+  const o = {id: AB.id || '', kind: AB.kind, from: AB.from, to: AB.to, reason: AB.reason || '', pay: AB.pay || '', notes: $('ab-notes').value.trim(), file: AB.file ? {type: AB.file.type, b64: AB.file.b64, more: AB.file.more || []} : null};
   ABSAVING = true; drawAbs(); const my = SESSION;
   call('saveAbsence', ME, PIN, o).then(d => {
     ABSAVING = false; if (my !== SESSION) return; rememberData(d); DATA = withPending(d); abReset(); drawAll();
