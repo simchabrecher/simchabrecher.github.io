@@ -18,16 +18,16 @@ body{font-family:"Assistant",Arial,sans-serif;background:var(--bg);color:var(--i
 button{font-family:inherit;cursor:pointer}
 input,textarea,select{font-family:inherit;font-size:16px}
 .hide{display:none!important}
-.welcome{max-width:1000px;margin:0 auto;padding:36px 20px 50px;text-align:center}
-.logo{width:min(360px,80%);display:block;margin:6px auto;mix-blend-mode:multiply}
-.rule{width:56px;height:2px;background:var(--gold);margin:16px auto}
+.welcome{max-width:1240px;margin:0 auto;padding:22px 20px 30px;text-align:center}
+.logo{width:min(300px,75%);display:block;margin:4px auto;mix-blend-mode:multiply}
+.rule{width:56px;height:2px;background:var(--gold);margin:12px auto}
 h1{font-weight:300;font-size:30px;margin:4px 0}
 .sub{color:var(--muted);font-size:17px;margin:0 0 22px}
-.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
-.name-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 10px;font-size:18px;font-weight:600;color:var(--ink)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.name-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 10px;font-size:18px;font-weight:600;color:var(--ink)}
 .name-card:hover{border-color:var(--gold);box-shadow:0 4px 14px rgba(172,134,23,.15)}
 .name-card .ini{display:flex;width:42px;height:42px;border-radius:50%;margin:0 auto 8px;align-items:center;justify-content:center;background:var(--gold-soft);color:var(--gold-dark);font-weight:700}
-.mgr-link{margin-top:34px;background:none;border:none;color:var(--muted);text-decoration:underline;font-size:15px}
+.mgr-link{margin-top:22px;background:none;border:none;color:var(--muted);text-decoration:underline;font-size:15px}
 .pin-wrap{max-width:360px;margin:0 auto;padding:44px 20px;text-align:center}
 .emblem{width:44px;display:block;margin:0 auto 12px;mix-blend-mode:multiply}
 .dots{display:flex;gap:14px;justify-content:center;margin:20px 0}
@@ -375,14 +375,15 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
   <div class="wrap hide" id="t-studs">
     <div class="two">
       <div class="card">
-        <h2>תלמידה שנרשמה</h2>
-        <p class="cap">רושמים כל תלמידה שסגרת לקורס של בית הספר.</p>
+        <h2>תלמידה לבית הספר</h2>
+        <p class="cap">רושמים כל תלמידה מהצעת המחיר, ומעדכנים כשהיא נרשמת ומשלמת.</p>
         <div class="row2">
           <div class="field"><label>שם התלמידה</label><input class="inp" id="s-name" autocomplete="off"></div>
           <div class="field"><label>טלפון</label><input class="inp phone" id="s-phone" inputmode="tel" autocomplete="off" placeholder="050-0000000"></div>
         </div>
         <div class="field"><label>קורס</label><div class="chips" id="s-course"></div></div>
-        <div class="field"><label>תאריך הרישום</label><input class="inp" id="s-date" type="date"></div>
+        <div class="field"><label>באיזה שלב?</label><div class="chips" id="s-stage"></div></div>
+        <div class="field"><label>תאריך</label><input class="inp" id="s-date" type="date"></div>
         <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="s-notes" autocomplete="off"></div>
         <div id="s-editflag" class="edit-flag hide"></div>
         <button class="save" id="s-save" onclick="saveStud()">שמירת התלמידה</button>
@@ -390,8 +391,8 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
         <div class="missing" id="s-miss"></div>
       </div>
       <div class="card">
-        <h2>התלמידות שלי החודש</h2>
-        <div class="tot"><div><b id="st-cnt">0</b><span>תלמידות החודש</span></div><div><b id="st-last">–</b><span>הרישום האחרון</span></div></div>
+        <h2>התלמידות שלי</h2>
+        <div class="tot"><div><b id="st-cnt">0</b><span>נרשמו החודש</span></div><div><b id="st-open">0</b><span>בהצעת מחיר</span></div></div>
         <div class="list" id="s-list"></div>
       </div>
     </div>
@@ -477,7 +478,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
     <div class="card" style="margin-bottom:16px"><h2>לפי עובדת</h2><p class="cap">מכירות שנסגרו בחודש, הצעות שניתנו בחודש, והבונוס לפי מודל התגמול של כל עובדת. הבונוס נספר בחודש שבו העסקה נסגרה והלקוחה שילמה.</p><div class="scroll" id="tb-emp"></div></div>
     <div class="grid2">
       <div class="card"><h2>פגישות שתואמו</h2><p class="cap">לפי מועד הפגישה, ופגישה בלי מועד לפי יום הרישום</p><div class="scroll" id="tb-meet"></div></div>
-      <div class="card"><h2>תלמידות בית הספר</h2><p class="cap">תלמידות שנרשמו בחודש לפי קורס</p><div class="scroll" id="tb-stud"></div></div>
+      <div class="card"><h2>תלמידות בית הספר</h2><p class="cap">לפי קורס. הבונוס על תלמידות שנרשמו (גם אם עוד לא שילמו)</p><div class="scroll" id="tb-stud"></div></div>
     </div>
     <div class="card"><h2>הצעות פתוחות</h2><p class="cap">לקוחות שקיבלו הצעה ועוד לא סגרו. מועד שכבר עבר מסומן בכתום.</p><div class="scroll" id="tb-open"></div></div>
     <div class="card" style="margin-top:16px"><h2>מחלה וחופש לפי עובדת</h2><p class="cap">לפי היום הראשון של כל דיווח. "ימים" הם ימי עבודה בלי שבת. לחופש: מה שהעובדת ביקשה, וההחלטה אצלך.</p><div class="scroll" id="tb-abs"></div></div>
@@ -1099,33 +1100,43 @@ $('m-list').addEventListener('click', e => { const b = e.target.closest('.acts b
 /* ---------- תלמידות ---------- */
 let SF = {};
 let SEDIT = null;
-function resetStud() { SF = {}; SEDIT = null; ['s-name', 's-phone', 's-notes'].forEach(i => $(i).value = ''); $('s-date').value = todayStr(); drawCourse(); $('s-miss').textContent = '';
+function resetStud() { SF = {}; SEDIT = null; ['s-name', 's-phone', 's-notes'].forEach(i => $(i).value = ''); $('s-date').value = todayStr(); drawCourse(); drawSStage(); $('s-miss').textContent = '';
   $('s-save').textContent = 'שמירת התלמידה'; $('s-cancel').classList.add('hide'); $('s-editflag').classList.add('hide'); }
 function editStud(id) {
   const x = DATA.studs.find(y => y.id === id); if (!x) return;
   if (x._pending) { toast('התלמידה עוד נשמרת, רגע אחד'); return; }
-  SEDIT = x; SF = {course: x.course}; $('s-name').value = x.name; $('s-phone').value = x.phone || ''; $('s-notes').value = x.notes || ''; $('s-date').value = String(x.created || '').slice(0, 10); drawCourse();
+  SEDIT = x; SF = {course: x.course, stage: x.stage || SSTG()[1]}; drawSStage(); $('s-name').value = x.name; $('s-phone').value = x.phone || ''; $('s-notes').value = x.notes || ''; $('s-date').value = String(x.created || '').slice(0, 10); drawCourse();
   $('s-save').textContent = 'שמירת השינויים'; $('s-cancel').classList.remove('hide');
   $('s-editflag').textContent = 'את מעדכנת את הרישום של ' + x.name + '.'; $('s-editflag').classList.remove('hide');
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
+const SSTG = () => BOOT.studStage || ['הצעת מחיר', 'נרשמה, עוד לא שילמה', 'נרשמה ושילמה'];
+const SSTG_ICON = ['📝', '✍️', '✅'];
+function drawSStage() { $('s-stage').innerHTML = SSTG().map((v, i) => '<button type="button" class="chip' + (SF.stage === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + SSTG_ICON[i] + ' ' + esc(v) + '</button>').join(''); }
+$('s-stage').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { SF.stage = b.dataset.v; drawSStage(); } });
 function drawCourse() { $('s-course').innerHTML = BOOT.courses.map(v => '<button type="button" class="chip' + (SF.course === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join(''); }
 $('s-course').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { SF.course = b.dataset.v; drawCourse(); } });
 function saveStud() {
-  const x = {name: $('s-name').value.trim(), phone: $('s-phone').value.trim(), course: SF.course, date: $('s-date').value, notes: $('s-notes').value.trim()};
-  const miss = []; if (!x.name) miss.push('שם התלמידה'); if (!x.course) miss.push('קורס');
+  const x = {name: $('s-name').value.trim(), phone: $('s-phone').value.trim(), course: SF.course, stage: SF.stage, date: $('s-date').value, notes: $('s-notes').value.trim()};
+  const miss = []; if (!x.name) miss.push('שם התלמידה'); if (!x.course) miss.push('קורס'); if (!x.stage) miss.push('השלב'); if (x.stage === SSTG()[0] && !x.phone) miss.push('טלפון (בהצעת מחיר, כדי לחזור אליה)');
   if (miss.length) { $('s-miss').textContent = 'חסר: ' + miss.join(', '); return; }
   if (SEDIT) x.id = SEDIT.id;
   toast(SEDIT ? 'הרישום עודכן ✓' : 'התלמידה נשמרה ✓'); resetStud();
   enqueue('saveStudent', 'studs', x, Object.assign({}, x, {id: x.id || '', created: x.date || localISO(new Date())}));
 }
 function drawStuds() {
-  const ss = (DATA.studs || []).slice().sort((a, b) => String(b.created).localeCompare(String(a.created)));
-  $('st-cnt').textContent = ss.length; $('st-last').textContent = ss.length ? shortD(ss[0].created) : '–';
-  $('s-list').innerHTML = ss.length ? ss.map(x => '<div class="item"><div class="n">' + esc(x.name) + (x._pending ? pendTag : '') + '</div><div class="a">' + shortD(x.created) + '</div><div class="d">' + esc(x.course) + (x.phone ? ' · <span class="phone">' + esc(x.phone) + '</span>' : '') + '</div><div></div><div class="acts">' + (x._pending ? '' : '<button data-id="' + esc(x.id) + '" data-e="1">✏️ עריכה</button><button class="del" data-id="' + esc(x.id) + '" data-x="1">🗑️ מחיקה</button>') + '</div></div>').join('') : (LOADING ? loadingRow : '<div class="empty">עוד אין תלמידות החודש.</div>');
+  const G = SSTG(), stg = x => x.stage || G[1], rank = x => G.indexOf(stg(x));
+  const ss = (DATA.studs || []).slice().sort((a, b) => rank(a) - rank(b) || String(b.created).localeCompare(String(a.created)));
+  $('st-cnt').textContent = ss.filter(x => rank(x) > 0 && String(x.created).slice(0, 7) === curMonth()).length; $('st-open').textContent = ss.filter(x => rank(x) === 0).length;
+  $('s-list').innerHTML = ss.length ? ss.map(x => { const r = rank(x), nx = r >= 0 && r < 2 ? G[r + 1] : '';
+    return '<div class="item' + (r === 0 ? ' late' : '') + '"><div class="n">' + esc(x.name) + (x._pending ? pendTag : '') + '</div><div class="a">' + shortD(x.created) + '</div><div class="d">' + esc(x.course) + (x.phone ? ' · <span class="phone">' + esc(x.phone) + '</span>' : '') + '<br>' + (SSTG_ICON[r] || '') + ' ' + esc(stg(x)) + '</div><div></div><div class="acts">'
+      + (x._pending ? '' : (nx ? '<button data-id="' + esc(x.id) + '" data-n="' + esc(nx) + '">' + SSTG_ICON[r + 1] + ' ' + (r === 0 ? 'נרשמה' : 'שילמה') + '</button>' : '') + '<button data-id="' + esc(x.id) + '" data-e="1">✏️ עריכה</button><button class="del" data-id="' + esc(x.id) + '" data-x="1">🗑️ מחיקה</button>') + '</div></div>'; }).join('') : (LOADING ? loadingRow : '<div class="empty">עוד אין תלמידות.</div>');
 }
 $('s-list').addEventListener('click', e => { const b = e.target.closest('.acts button'); if (!b) return;
-  if (b.dataset.e) editStud(b.dataset.id); else { const x = DATA.studs.find(y => y.id === b.dataset.id); delItem('studs', b.dataset.id, x ? x.name : ''); }
+  const x = DATA.studs.find(y => y.id === b.dataset.id); if (!x) return;
+  if (b.dataset.n) { const o = {id: x.id, name: x.name, phone: x.phone || '', course: x.course, stage: b.dataset.n, date: b.dataset.n === SSTG()[1] ? todayStr() : String(x.created).slice(0, 10), notes: x.notes || ''};
+    toast(b.dataset.n === SSTG()[2] ? 'שילמה ✓' : 'נרשמה ✓'); enqueue('saveStudent', 'studs', o, Object.assign({}, o, {created: o.date})); return; }
+  if (b.dataset.e) editStud(b.dataset.id); else delItem('studs', b.dataset.id, x.name);
 });
 
 /* ---------- מנהלים ---------- */
@@ -1372,11 +1383,12 @@ function drawMeetTable() {
   $('tb-meet').innerHTML = emps.length ? h + '</tbody></table>' : '<div class="empty">אין פגישות בחודש הזה.</div>';
 }
 function drawStudTable() {
-  const st = MD.studs.filter(x => (x.created || '').slice(0, 7) === MM);
+  const G = SSTG(), all = MD.studs.filter(x => (x.created || '').slice(0, 7) === MM);
+  const off = all.filter(x => x.stage === G[0]), st = all.filter(x => x.stage !== G[0]), paid = st.filter(x => x.stage === G[2]);
   const names = Object.keys(MD.courses);
-  let h = '<table><thead><tr><th>קורס</th><th class="num">תלמידות</th><th class="num">בונוס</th></tr></thead><tbody>';
-  names.forEach(n => { const k = st.filter(x => x.course === n).length; h += '<tr><td>' + esc(n) + '</td><td class="num">' + k + '</td><td class="num">' + money(k * MD.courses[n]) + '</td></tr>'; });
-  h += '<tr class="total"><td>סך הכול</td><td class="num">' + st.length + '</td><td class="num">' + money(sum(st, x => MD.courses[x.course] || 0)) + '</td></tr>';
+  let h = '<table><thead><tr><th>קורס</th><th class="num">בהצעת מחיר</th><th class="num">נרשמו</th><th class="num">מתוכן שילמו</th><th class="num">בונוס</th></tr></thead><tbody>';
+  names.forEach(n => { const k = st.filter(x => x.course === n).length; h += '<tr><td>' + esc(n) + '</td><td class="num">' + off.filter(x => x.course === n).length + '</td><td class="num">' + k + '</td><td class="num">' + paid.filter(x => x.course === n).length + '</td><td class="num">' + money(k * MD.courses[n]) + '</td></tr>'; });
+  h += '<tr class="total"><td>סך הכול</td><td class="num">' + off.length + '</td><td class="num">' + st.length + '</td><td class="num">' + paid.length + '</td><td class="num">' + money(sum(st, x => MD.courses[x.course] || 0)) + '</td></tr>';
   $('tb-stud').innerHTML = h + '</tbody></table>';
 }
 function drawOpen(open) {
