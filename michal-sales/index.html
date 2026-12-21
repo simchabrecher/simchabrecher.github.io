@@ -862,13 +862,17 @@ const PRAISE = ['את אלופה!', 'כל הכבוד!', 'יש!! איזו מכי�
 let MILES = [];
 function setMiles() {}
 let QT = null, QI = 0;
+// במשתמשת ההדגמה אין משפטים אישיים ואין חגיגות: הם שמורים לעובדות עצמן, במסך הפרטי שלהן.
+const isDemo = () => (BOOT.staff.find(s => s.name === ME) || {}).role === 'הדגמה';
 function hello() {
+  $('quote').closest('.quote-box').classList.toggle('hide', isDemo());
+  if (isDemo()) { $('greet').innerHTML = 'ככה נראה המסך שלך 👇'; return; }
   const h = new Date().getHours();
   const g = h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
   $('greet').innerHTML = g + ', <b>' + esc(first()) + '</b> <span class="wave">👋</span>';
 }
 function startQuotes() {
-  clearInterval(QT); QI = Math.floor(Math.random() * QUOTES.length);
+  clearInterval(QT); if (isDemo()) return; QI = Math.floor(Math.random() * QUOTES.length);
   const show = () => { const el = $('quote'); el.classList.remove('in'); void el.offsetWidth; el.textContent = QUOTES[QI++ % QUOTES.length].replace('{n}', first()); el.classList.add('in'); };
   show(); QT = setInterval(show, 7000);
 }
@@ -889,6 +893,7 @@ function drawHero() {
 
 /* ---------- חגיגה אחרי שמירה ---------- */
 function celebrate(icon, title, text, extra) {
+  if (isDemo()) { toast(text || title); return; }
   const d = document.createElement('div'); d.className = 'party';
   d.innerHTML = '<canvas></canvas><div class="msg"><div class="e">' + icon + '</div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (extra ? '<div class="ms">' + esc(extra) + '</div>' : '') + '</div>';
   document.body.appendChild(d);
