@@ -802,11 +802,15 @@ function drawCards() {
     else badge = '<span class="badge b-ok">סגרה</span>' + (c.started === 'כן' ? '<span class="badge b-ok">התחילה טיפול</span>' : '');
     if (c._pending) badge += pendTag;
     const sub = c.stage === STG.open ? (c.follow ? 'לחזור: ' + shortDT(c.follow) : '') : (c.stage === STG.closed ? (c.paid === 'כן' ? 'שולם ' + money(c.paidAmt) + (c.pay ? ' · ' + esc(c.pay) : '') : 'עוד לא שילמה') : '');
-    return '<button class="item click' + (isLate(c) ? ' late' : '') + '" data-id="' + esc(c.id) + '"><div class="n">' + esc(c.cust) + badge + '</div><div class="a">' + money(c.amount) + '</div><div class="d">' + esc(c.niche) + (c.what ? ' · ' + esc(c.what) : '') + (c.phone ? ' · <span class="phone">' + esc(c.phone) + '</span>' : '') + '</div><div class="p">' + sub + '</div></button>';
+    const acts = c._pending ? '' : '<div class="acts"><button type="button" data-id="' + esc(c.id) + '" data-e="1">✏️ עריכה</button><button type="button" class="del" data-id="' + esc(c.id) + '" data-x="1">🗑️ מחיקה</button></div>';
+    return '<div class="item click' + (isLate(c) ? ' late' : '') + '" data-id="' + esc(c.id) + '"><div class="n">' + esc(c.cust) + badge + '</div><div class="a">' + money(c.amount) + '</div><div class="d">' + esc(c.niche) + (c.what ? ' · ' + esc(c.what) : '') + (c.phone ? ' · <span class="phone">' + esc(c.phone) + '</span>' : '') + '</div><div class="p">' + sub + '</div>' + acts + '</div>';
   }).join('');
 }
 $('c-filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CF = b.dataset.f; drawCards(); } });
-$('c-list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) editCard(b.dataset.id); });
+$('c-list').addEventListener('click', e => {
+  const x = e.target.closest('.acts button[data-x]');
+  if (x) { const c = DATA.cards.find(y => y.id === x.dataset.id); if (c) delItem('cards', c.id, c.cust); return; }
+  const b = e.target.closest('.item'); if (b) editCard(b.dataset.id); });
 
 
 /* ---------- כל הלקוחות (צפייה בלבד) ---------- */
@@ -1222,7 +1226,7 @@ function drawAbs() {
     $('ab-reason').innerHTML = VREASON().map(v => '<button type="button" class="chip' + (AB.reason === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
     $('ab-pay').innerHTML = VPAY().map(v => '<button type="button" class="chip' + (AB.pay === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
     $('ab-fname').textContent = AB.file ? '✓ צורף: ' + AB.file.name + ' (לחיצה להחלפה)' : '📎 לצלם או לצרף את האישור (תמונה או PDF)';
-    $('ab-notes-l').innerHTML = (k === 'חופש' ? 'מה זה היה?' : 'הערות') + ' <small>(לא חובה)</small>';
+    $('ab-notes-l').innerHTML = k === 'חופש' && AB.reason === 'אחר' ? 'מה הסיבה? <small>(חובה לכתוב)</small>' : (k === 'חופש' ? 'מה זה היה?' : 'הערות') + ' <small>(לא חובה)</small>';
   }
   $('ab-save').textContent = ABSAVING ? 'שומר...' : AB.id ? 'שמירת האישור' : 'שמירת הדיווח';
   const list = (DATA.abs || []).slice().sort((a, b) => String(b.from).localeCompare(String(a.from)));
@@ -1292,6 +1296,7 @@ $('ab-save').addEventListener('click', () => {
   const miss = [];
   if (!AB.from) miss.push('הימים');
   if (AB.kind === 'חופש' && !AB.reason) miss.push('הסיבה');
+  if (AB.kind === 'חופש' && AB.reason === 'אחר' && $('ab-notes').value.trim().length < 2) miss.push('לכתוב מה הסיבה');
   if (AB.kind === 'חופש' && !AB.pay) miss.push('אם לנצל ימי חופשה');
   if (AB.id && !AB.file) miss.push('האישור');
   if (miss.length) { $('ab-miss').textContent = 'חסר: ' + miss.join(', '); return; }
