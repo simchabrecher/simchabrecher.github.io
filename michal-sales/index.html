@@ -72,12 +72,38 @@ h1{font-weight:300;font-size:30px;margin:4px 0}
 .cancel{width:100%;background:none;border:none;color:var(--muted);margin-top:8px;font-size:15px;text-decoration:underline}
 .cancel.del{color:#B3261E}
 .daygrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ckday{display:flex;align-items:center;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.ckday span{font-size:13px;color:var(--muted);margin-left:4px}
+.ckday button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.ckday button small{font-weight:400;color:var(--muted)}
+.ckday button.on{background:var(--gold);border-color:var(--gold);color:#fff}.ckday button.on small{color:#fff}
+.ckalert{position:fixed;inset:0;background:rgba(30,25,15,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
+.ckalert .in{background:#fff;border-radius:18px;max-width:380px;width:100%;padding:22px 20px 16px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.ckalert .ic{font-size:34px}.ckalert h3{margin:6px 0 4px;font-size:20px}.ckalert p{margin:0 0 14px;line-height:1.6}
+.ckalert button{width:100%;margin-top:8px}
 .daygrid .dh{text-align:center;font-size:13px;color:var(--muted);padding-bottom:2px}
 .daygrid button,.timegrid button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;text-align:center;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;min-width:0}
 .daygrid button small{display:block;font-size:11px;font-weight:400;color:var(--gold-dark);line-height:1.1}
 .daygrid button:disabled{opacity:.3;cursor:default}
 .daygrid button.on,.timegrid button.on{background:var(--gold);border-color:var(--gold);color:#fff}
 .daygrid button.on small{color:#fff}
+.daygrid button.past{background:#FAF8F4;color:#6b6457}
+.daygrid button.today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.mcal{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;box-shadow:0 6px 20px rgba(60,45,10,.08)}
+.mc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mc-head b{font-size:17px}
+.mc-head button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;cursor:pointer;color:var(--gold-dark)}
+.mc-head button:disabled{opacity:.3;cursor:default}
+.mc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mc-grid .dh{text-align:center;font-size:12px;color:var(--muted);padding:2px 0}
+.mc-grid button{aspect-ratio:1;min-height:38px;border:1px solid transparent;border-radius:10px;background:#F7F4EE;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+.mc-grid button:hover{border-color:var(--gold)}
+.mc-grid button.past{background:#fff;color:#6b6457;border-color:var(--line)}
+.mc-grid button.today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.mc-grid button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.mc-grid button:disabled{opacity:.25;cursor:default;background:none}
+.mc-foot{display:flex;justify-content:space-between;margin-top:10px}
+.mc-foot button{background:none;border:none;color:var(--gold-dark);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px}
 .daygrid .other{grid-column:1/-1;background:none;border:none;color:var(--gold-dark);text-decoration:underline;font-weight:500;padding:4px}
 .timegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
 .timegrid .other{grid-column:1/-1;background:none;border:none;color:var(--gold-dark);text-decoration:underline;font-weight:500;padding:4px}
@@ -352,7 +378,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
           <div class="field"><label>שם הלקוחה</label><input class="inp" id="m-cust" autocomplete="off"></div>
           <div class="field"><label>טלפון</label><input class="inp phone" id="m-phone" inputmode="tel" autocomplete="off" placeholder="050-0000000"></div>
         </div>
-        <div class="field"><label>באיזה יום הפגישה?</label><div class="daygrid" id="m-day"></div><input class="inp hide" id="m-otherday" type="date" style="margin-top:8px"></div>
+        <div class="field"><label>באיזה יום הפגישה?</label><div class="daygrid" id="m-day"></div><input class="hide" id="m-otherday" type="hidden"><div class="mcal hide" id="m-cal"></div></div>
         <div class="field"><label>באיזו שעה?</label><div class="timegrid" id="m-hour"></div><input class="inp hide" id="m-othertime" type="time" step="300" style="margin-top:8px"></div>
         <div class="when-sum hide" id="m-when-l"></div>
         <input type="hidden" id="m-when">
@@ -615,7 +641,7 @@ function autoLogin() {
 }
 function logout() {
   if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. לצאת בכל זאת? מה שלא נשמר יאבד.')) return;
-  forget(); SESSION++; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
+  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
 }
 
 /* ---------- שמירה ברקע ---------- */
@@ -694,7 +720,7 @@ function showTab(t) {
   $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t === 't-all') loadAll();
 }
-function drawAll() { drawCards(); if (CAPS.meet) drawMeets(); if (CAPS.stud) drawStuds(); drawSide(); }
+function drawAll() { drawCards(); if (CAPS.meet) drawMeets(); if (CAPS.stud) drawStuds(); drawSide(); ckAlert(); }
 
 function chips(el, arr, key, label) {
   $(el).innerHTML = arr.map(v => '<button type="button" class="chip' + (F[key] === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(label ? label(v) : v) + '</button>').join('');
@@ -1042,31 +1068,57 @@ function wizSave() {
 let MEDIT = null, MW = {};
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 // בחירת מועד בלחיצות: יום, שעה ודקות. בלי חלון תאריך של הטלפון שצריך לסגור.
+const HMONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 function drawWhen() {
-  // לוח של שלושה שבועות (ראשון עד שישי), ושעות כל חצי שעה. הכול גלוי, בלי לגלול הצידה.
-  const today = todayStr(), st = new Date(); st.setHours(12, 0, 0, 0); st.setDate(st.getDate() - st.getDay());
+  // לוח של ארבעה שבועות (ראשון עד שישי): השבוע שעבר, השבוע, ועוד שבועיים. אפשר לבחור גם יום שעבר, לרישום פגישה שכבר הייתה.
+  const today = todayStr(), yest = localISO(new Date(Date.now() - 864e5)).slice(0, 10), tom = localISO(new Date(Date.now() + 864e5)).slice(0, 10);
+  const st = new Date(); st.setHours(12, 0, 0, 0); st.setDate(st.getDate() - st.getDay() - 7);
   let h = DAYS.slice(0, 6).map(d => '<div class="dh">' + d + '</div>').join(''), seen = false;
-  for (let w = 0; w < 3; w++) for (let k = 0; k < 6; k++) {
+  for (let w = 0; w < 4; w++) for (let k = 0; k < 6; k++) {
     const d = new Date(st); d.setDate(st.getDate() + w * 7 + k); const iso = localISO(d).slice(0, 10);
     if (iso === MW.day) seen = true;
-    const lbl = iso === today ? 'היום' : (iso === localISO(new Date(Date.now() + 864e5)).slice(0, 10) ? 'מחר' : '');
-    h += '<button type="button" data-d="' + iso + '"' + (iso < today ? ' disabled' : '') + (MW.day === iso ? ' class="on"' : '') + '>' + d.getDate() + '.' + (d.getMonth() + 1) + (lbl ? '<small>' + lbl + '</small>' : '') + '</button>';
+    const lbl = iso === today ? 'היום' : iso === tom ? 'מחר' : iso === yest ? 'אתמול' : '';
+    h += '<button type="button" data-d="' + iso + '" class="' + [iso < today ? 'past' : '', iso === today ? 'today' : '', MW.day === iso ? 'on' : ''].join(' ').trim() + '">' + d.getDate() + '.' + (d.getMonth() + 1) + (lbl ? '<small>' + lbl + '</small>' : '') + '</button>';
   }
-  h += '<button type="button" class="other" data-d="other">' + (MW.day && !seen ? 'נבחר ' + shortD(MW.day) + ' · לבחור תאריך אחר' : 'תאריך רחוק יותר? לחצי כאן') + '</button>';
+  h += '<button type="button" class="other" data-d="other">📅 ' + (MW.day && !seen ? 'נבחר ' + shortD(MW.day) + ' · לבחור תאריך אחר' : 'תאריך אחר? לחצי כאן') + '</button>';
   $('m-day').innerHTML = h;
+  drawCal();
   const slots = []; for (let x = 8; x <= 21; x++) { slots.push(pad2(x) + ':00'); slots.push(pad2(x) + ':30'); }
   const inSlots = slots.indexOf(MW.t) >= 0;
   $('m-hour').innerHTML = slots.map(t => '<button type="button" data-t="' + t + '"' + (MW.t === t ? ' class="on"' : '') + '>' + t + '</button>').join('')
     + '<button type="button" class="other" data-t="other">' + (MW.t && !inSlots ? 'נבחרה השעה ' + MW.t + ' · לבחור שעה אחרת' : 'שעה אחרת (למשל 10:15)? לחצי כאן') + '</button>';
   $('m-when').value = MW.day && MW.t ? MW.day + 'T' + MW.t : '';
   const dd = MW.day ? new Date(MW.day + 'T12:00') : null;
-  $('m-when-l').textContent = MW.day ? '📅 ' + 'יום ' + DAYS[dd.getDay()] + ', ' + shortD(MW.day) + (MW.t ? ' בשעה ' + MW.t : ' · עכשיו בחרי שעה') : '';
+  $('m-when-l').textContent = MW.day ? '📅 ' + 'יום ' + DAYS[dd.getDay()] + ', ' + shortD(MW.day) + (MW.day < today ? ' (כבר היה)' : '') + (MW.t ? ' בשעה ' + MW.t : ' · עכשיו בחרי שעה') : '';
   $('m-when-l').classList.toggle('hide', !MW.day);
 }
+// לוח חודשי לתאריך אחר: חודש אחד בכל פעם, עם חצים לחודש הקודם והבא. עד שנה אחורה ושנה קדימה.
+function drawCal() {
+  const c = $('m-cal'); if (!MW.cal) { c.classList.add('hide'); c.innerHTML = ''; return; }
+  c.classList.remove('hide');
+  const y = Number(MW.cal.slice(0, 4)), m = Number(MW.cal.slice(5, 7)) - 1, today = todayStr();
+  const now = new Date(), minK = (now.getFullYear() - 1) * 12 + now.getMonth(), maxK = (now.getFullYear() + 1) * 12 + now.getMonth(), k = y * 12 + m;
+  let h = '<div class="mc-head"><button type="button" data-nav="-1"' + (k <= minK ? ' disabled' : '') + ' aria-label="החודש הקודם">›</button><b>' + HMONTHS[m] + ' ' + y + '</b><button type="button" data-nav="1"' + (k >= maxK ? ' disabled' : '') + ' aria-label="החודש הבא">‹</button></div><div class="mc-grid">'
+    + DAYS.map(d => '<div class="dh">' + d + '</div>').join('');
+  const f = new Date(y, m, 1, 12).getDay(), n = new Date(y, m + 1, 0, 12).getDate();
+  for (let i = 0; i < f; i++) h += '<span></span>';
+  for (let d = 1; d <= n; d++) {
+    const iso = y + '-' + pad2(m + 1) + '-' + pad2(d), sat = new Date(y, m, d, 12).getDay() === 6;
+    h += '<button type="button" data-cd="' + iso + '" class="' + [iso === today ? 'today' : '', MW.day === iso ? 'on' : '', iso < today ? 'past' : ''].join(' ').trim() + '"' + (sat ? ' disabled' : '') + '>' + d + '</button>';
+  }
+  h += '</div><div class="mc-foot"><button type="button" data-nav="0">חזרה להיום</button><button type="button" data-close="1">סגירה</button></div>';
+  c.innerHTML = h;
+}
 $('m-day').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.d === 'other') { $('m-otherday').classList.remove('hide'); try { $('m-otherday').showPicker(); } catch (x) { $('m-otherday').focus(); } return; }
-  $('m-otherday').classList.add('hide'); MW.day = b.dataset.d; drawWhen(); });
-$('m-otherday').addEventListener('change', e => { if (e.target.value) { MW.day = e.target.value; e.target.classList.add('hide'); drawWhen(); } });
+  if (b.dataset.d === 'other') { MW.cal = MW.cal ? '' : (MW.day || todayStr()).slice(0, 7); drawWhen(); if (MW.cal) setTimeout(() => $('m-cal').scrollIntoView({behavior: 'smooth', block: 'nearest'}), 30); return; }
+  MW.cal = ''; MW.day = b.dataset.d; drawWhen(); });
+$('m-cal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.close) { MW.cal = ''; drawWhen(); return; }
+  if (b.dataset.nav !== undefined) {
+    if (b.dataset.nav === '0') MW.cal = todayStr().slice(0, 7);
+    else { const y = Number(MW.cal.slice(0, 4)), m = Number(MW.cal.slice(5, 7)) - 1 + Number(b.dataset.nav), d = new Date(y, m, 1, 12); MW.cal = d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+    drawCal(); return; }
+  if (b.dataset.cd) { MW.day = b.dataset.cd; MW.cal = ''; drawWhen(); } });
 $('m-hour').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.t === 'other') { $('m-othertime').classList.remove('hide'); try { $('m-othertime').showPicker(); } catch (x) { $('m-othertime').focus(); } return; }
   $('m-othertime').classList.add('hide'); MW.t = b.dataset.t; drawWhen(); });
@@ -1179,27 +1231,51 @@ const VREASON = () => BOOT.vacReason || ['חופשה', 'אירוע', 'סידור
 const VPAY = () => BOOT.vacPay || ['לנצל ימי חופשה (בתשלום)', 'לא לנצל (בלי תשלום)'];
 let CKE = null, CKSAVING = false, AB = {}, ABSAVING = false;
 function drawSide() { drawCheck(); drawAbs(); }
-function todayCheck() { const t = todayStr(); return (DATA.chk || []).find(c => String(c.date).slice(0, 10) === t); }
+const yestStr = () => localISO(new Date(Date.now() - 864e5)).slice(0, 10);
+let CKD = 't', CKALERT = '';
+const ckDay = () => CKD === 'y' ? yestStr() : todayStr();
+function dayCheck(d) { return (DATA.chk || []).find(c => String(c.date).slice(0, 10) === d); }
+function todayCheck() { return dayCheck(ckDay()); }
+function dayName(iso) { return 'יום ' + DAYS[new Date(iso + 'T12:00').getDay()] + ', ' + shortD(iso); }
 function drawCheck() {
   $('ck-card').classList.toggle('hide', !CAPS.chk); if (!CAPS.chk) return;
-  const done = todayCheck(), items = ckItems();
+  const day = ckDay(), done = dayCheck(day), items = ckItems(), w = CKD === 'y' ? 'אתמול' : 'היום';
+  const seg = '<div class="ckday"><span>על איזה יום?</span>' + [['t', 'היום', todayStr()], ['y', 'אתמול', yestStr()]].map(x => '<button type="button" data-ckd="' + x[0] + '"' + (CKD === x[0] ? ' class="on"' : '') + '>' + x[1] + ' <small>' + shortD(x[2]) + (dayCheck(x[2]) ? ' ✓' : '') + '</small></button>').join('') + '</div>';
+  $('ck-cap').textContent = 'בסוף כל משמרת מסמנים מה נעשה. כל יום בנפרד, ואפשר לדווח לכל היותר על אתמול.';
   if (done && !CKE) {
     const no = items.map((q, i) => [q, done['i' + (i + 1)]]).filter(x => x[1] === 'לא');
-    $('ck-body').innerHTML = '<div class="ckdone">✓ המשמרת של היום נשמרה' + (no.length ? '' : '. כל הכבוד!') + '</div>'
+    $('ck-body').innerHTML = seg + '<div class="ckdone">✓ המשמרת של ' + w + ' נשמרה' + (no.length ? '' : '. כל הכבוד!') + '</div>'
       + (no.length ? '<p class="cap">לא סומן: ' + no.map(x => esc(x[0].split(' (')[0])).join(' · ') + '</p>' : '')
-      + '<button class="cancel" type="button" id="ck-edit">לעדכן את הסימון של היום</button>';
+      + '<button class="cancel" type="button" id="ck-edit">לעדכן את הסימון של ' + w + '</button>';
     return;
   }
   if (!CKE) CKE = done ? items.map((q, i) => done['i' + (i + 1)]) : items.map(() => '');
-  $('ck-body').innerHTML = items.map((q, i) => '<div class="ckrow' + (CKE[i] === 'לא' ? ' no' : '') + '" data-i="' + i + '"><div class="q">' + (i + 1) + '. ' + esc(q) + '</div><div class="chips">'
+  $('ck-body').innerHTML = seg + items.map((q, i) => '<div class="ckrow' + (CKE[i] === 'לא' ? ' no' : '') + '" data-i="' + i + '"><div class="q">' + (i + 1) + '. ' + esc(q) + '</div><div class="chips">'
       + [['כן', '✔ עשיתי'], ['לא', 'לא']].concat(ckNa().indexOf(i) >= 0 ? [['לא היה היום', 'לא היה טיפול ראשון']] : [])
         .map(o => '<button type="button" class="chip' + (CKE[i] === o[0] ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>').join('')
-    + '<button class="save" type="button" id="ck-save">' + (CKSAVING ? 'שומר...' : 'שמירת המשמרת') + '</button>'
+    + '<button class="save" type="button" id="ck-save">' + (CKSAVING ? 'שומר...' : 'שמירת המשמרת של ' + w) + '</button>'
     + (done ? '<button class="cancel" type="button" id="ck-back">ביטול</button>' : '') + '<div class="missing" id="ck-miss"></div>';
+}
+// תזכורת בכניסה: מי שלא מילאה צ'קליסט על אתמול (מ־21.12, לא בשבת). "לא עבדתי אתמול" שומר שלא לשאול שוב על אותו יום.
+function ckAlert() {
+  if (!CAPS.chk || LOADING || isDemo()) return;
+  const y = yestStr(), key = 'ckskip:' + ME + ':' + y;
+  if (y < '2026-12-21' || new Date(y + 'T12:00').getDay() === 6 || dayCheck(y) || CKALERT === ME + y) return;
+  try { if (localStorage.getItem(key)) return; } catch (e) {}
+  CKALERT = ME + y;
+  const box = document.createElement('div'); box.className = 'ckalert'; box.setAttribute('role', 'alertdialog');
+  box.innerHTML = '<div class="in"><div class="ic">⚠️</div><h3>שימי לב, ' + esc(first()) + '</h3><p>אתמול (' + dayName(y) + ') לא מילאת צ\'קליסט סוף משמרת.<br>צריך לדווח על כל יום בנפרד.</p>'
+    + '<button class="save" type="button" data-a="fill">למלא עכשיו על אתמול</button><button class="cancel" type="button" data-a="off">לא עבדתי אתמול</button><button class="cancel" type="button" data-a="later">אחר כך</button></div>';
+  document.body.appendChild(box);
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'off') { try { localStorage.setItem(key, '1'); } catch (x) {} }
+    if (b.dataset.a === 'fill') { CKD = 'y'; CKE = null; drawCheck(); setTimeout(() => $('ck-card').scrollIntoView({behavior: 'smooth', block: 'start'}), 50); }
+    box.remove(); });
 }
 $('ck-body').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'ck-edit') { CKE = null; const d = todayCheck(); CKE = ckItems().map((q, i) => d['i' + (i + 1)]); drawCheck(); return; }
+  if (b.dataset.ckd) { if (CKSAVING) return; CKD = b.dataset.ckd; CKE = null; drawCheck(); return; }
+  if (b.id === 'ck-edit') { const d = todayCheck(); CKE = ckItems().map((q, i) => d['i' + (i + 1)]); drawCheck(); return; }
   if (b.id === 'ck-back') { CKE = null; drawCheck(); return; }
   if (b.id === 'ck-save') { saveCheck(); return; }
   const r = b.closest('.ckrow'); if (r && b.dataset.v) { CKE[Number(r.dataset.i)] = b.dataset.v; drawCheck(); }
@@ -1207,10 +1283,11 @@ $('ck-body').addEventListener('click', e => {
 function saveCheck() {
   if (CKSAVING) return;
   if (CKE.some(v => !v)) { $('ck-miss').textContent = 'צריך לסמן כל שורה'; return; }
+  const day = ckDay(), w = CKD === 'y' ? 'אתמול' : 'היום';
   CKSAVING = true; drawCheck(); const my = SESSION;
-  call('saveCheck', ME, PIN, {items: CKE}).then(d => {
+  call('saveCheck', ME, PIN, {items: CKE, date: day}).then(d => {
     CKSAVING = false; if (my !== SESSION) return; CKE = null; rememberData(d); DATA = withPending(d); drawAll();
-    celebrate('🌟', 'תודה, ' + first() + '!', 'המשמרת של היום נשמרה');
+    celebrate('🌟', 'תודה, ' + first() + '!', 'המשמרת של ' + w + ' נשמרה');
   }).catch(e => { CKSAVING = false; drawCheck(); $('ck-miss').textContent = errMsg(e); });
 }
 function abReset() { AB = {}; $('ab-notes').value = ''; $('ab-file').value = ''; $('ab-other').classList.add('hide'); $('ab-from').value = ''; $('ab-to').value = ''; $('ab-miss').textContent = ''; drawAbs(); }
