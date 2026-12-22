@@ -464,7 +464,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
             <div class="row2 hide" id="ab-other" style="margin-top:8px"><div class="field"><label>מתאריך</label><input class="inp" type="date" id="ab-from"></div><div class="field"><label>עד תאריך</label><input class="inp" type="date" id="ab-to"></div></div>
           </div>
         </div>
-        <div class="when-sum hide" id="ab-sum"></div>
+        <div class="when-sum hide" id="ab-sum"></div><div class="field hide" id="ab-wd"></div>
         <div id="ab-sick" class="field"><label>אישור מחלה</label>
           <label class="filebtn"><input type="file" id="ab-file" accept="image/*,application/pdf" style="display:none"><span id="ab-fname">📎 לצלם או לצרף את האישור (תמונה או PDF)</span></label>
           <p class="cap" style="margin:6px 0 0">אין עדיין אישור? אפשר לשמור עכשיו ולצרף אחר כך.</p></div>
@@ -1317,6 +1317,9 @@ function saveCheck() {
   }).catch(e => { CKSAVING = false; drawCheck(); $('ck-miss').textContent = errMsg(e); });
 }
 function abReset() { AB = {}; $('ab-notes').value = ''; $('ab-file').value = ''; $('ab-other').classList.add('hide'); $('ab-from').value = ''; $('ab-to').value = ''; $('ab-miss').textContent = ''; drawAbs(); }
+// ימי העבודה בטווח (ראשון עד חמישי), והימים הקבועים של העובדת מתוכם. CAPS.wd: 0=ראשון ... 4=חמישי. ריק = כל הימים.
+function rangeWork(a, b) { const out = [], d = new Date(a + 'T12:00'), e = new Date(b + 'T12:00'); while (d <= e) { if (d.getDay() < 5) out.push(localISO(d).slice(0, 10)); d.setDate(d.getDate() + 1); } return out; }
+function mySel(a, b) { const wd = CAPS.wd && CAPS.wd.length ? CAPS.wd : [0, 1, 2, 3, 4]; return rangeWork(a, b).filter(d => wd.indexOf(new Date(d + 'T12:00').getDay()) >= 0); }
 function workDays(a, b) { let n = 0; const d = new Date(a + 'T12:00'), e = new Date(b + 'T12:00'); while (d <= e) { if (d.getDay() < 5) n++; d.setDate(d.getDate() + 1); } return n; }
 const rangeTxt = (a, b) => a === b ? shortD(a) : shortD(a) + ' עד ' + shortD(b);
 function drawAbs() {
@@ -1338,7 +1341,11 @@ function drawAbs() {
     h += '<button type="button" class="other" data-d="other">ימים מוקדמים יותר? לחצי כאן</button>';
     $('ab-days').innerHTML = h;
     $('ab-sum').classList.toggle('hide', !AB.from);
-    if (AB.from) $('ab-sum').textContent = (k === 'מחלה' ? '🤒 מחלה: ' : '🌴 חופש: ') + rangeTxt(AB.from, AB.to) + ' · ' + workDays(AB.from, AB.to) + ' ימי עבודה (בלי שבת)';
+    if (AB.from) $('ab-sum').textContent = (k === 'מחלה' ? '🤒 מחלה: ' : '🌴 חופש: ') + rangeTxt(AB.from, AB.to) + ' · ' + ((AB.sel || []).length === 1 ? 'יום עבודה אחד' : (AB.sel || []).length + ' ימי עבודה');
+    // באילו ימים בטווח היא הייתה אמורה לעבוד: מסומנים מראש לפי הימים הקבועים שלה, ואפשר לתקן.
+    const wl = AB.from && !AB.id ? rangeWork(AB.from, AB.to) : [];
+    $('ab-wd').classList.toggle('hide', !wl.length);
+    $('ab-wd').innerHTML = wl.length ? '<label>באילו מהימים האלה היית אמורה לעבוד? <small>רק הם נספרים</small></label><div class="chips">' + wl.map(d => '<button type="button" class="chip' + (AB.sel.indexOf(d) >= 0 ? ' on' : '') + '" data-wd="' + d + '">' + dayName(d).replace('יום ', '') + '</button>').join('') + '</div>' : '';
     $('ab-reason').innerHTML = VREASON().map(v => '<button type="button" class="chip' + (AB.reason === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
     $('ab-pay').innerHTML = VPAY().map(v => '<button type="button" class="chip' + (AB.pay === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
     $('ab-fname').textContent = AB.file ? '✓ צורף: ' + AB.file.name + ' (לחיצה להחלפה)' : '📎 לצלם או לצרף את האישור (תמונה או PDF)';
@@ -1354,16 +1361,19 @@ function drawAbs() {
   }).join('');
 }
 $('ab-kind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; AB.kind = AB.kind === b.dataset.k ? '' : b.dataset.k; if (!AB.kind) abReset(); else drawAbs(); });
+$('ab-wd').addEventListener('click', e => { const b = e.target.closest('button[data-wd]'); if (!b) return;
+  const d = b.dataset.wd, i = AB.sel.indexOf(d); if (i >= 0) AB.sel.splice(i, 1); else { AB.sel.push(d); AB.sel.sort(); } $('ab-miss').textContent = ''; drawAbs(); });
 $('ab-days').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.d === 'other') { $('ab-other').classList.remove('hide'); $('ab-from').max = $('ab-to').max = todayStr(); return; }
   const d = b.dataset.d;
   if (AB.from && AB.from === AB.to && d > AB.from) AB.to = d; else { AB.from = d; AB.to = d; }
+  AB.sel = mySel(AB.from, AB.to);
   $('ab-miss').textContent = ''; drawAbs();
 });
 ['ab-from', 'ab-to'].forEach(id => $(id).addEventListener('change', () => {
   const a = $('ab-from').value, b = $('ab-to').value || $('ab-from').value; if (!a) return;
-  AB.from = a; AB.to = b < a ? a : b; drawAbs();
+  AB.from = a; AB.to = b < a ? a : b; AB.sel = mySel(AB.from, AB.to); drawAbs();
 }));
 $('ab-reason').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { AB.reason = b.dataset.v; drawAbs(); } });
 $('ab-pay').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { AB.pay = b.dataset.v; drawAbs(); } });
@@ -1415,8 +1425,9 @@ $('ab-save').addEventListener('click', () => {
   if (AB.kind === 'חופש' && AB.reason === 'אחר' && $('ab-notes').value.trim().length < 2) miss.push('לכתוב מה הסיבה');
   if (AB.kind === 'חופש' && !AB.pay) miss.push('אם לנצל ימי חופשה');
   if (AB.id && !AB.file) miss.push('האישור');
+  if (AB.from && !AB.id && !(AB.sel || []).length) miss.push(rangeWork(AB.from, AB.to).length ? 'לסמן באילו ימים היית אמורה לעבוד' : 'ימי עבודה (בשישי ושבת המכון סגור)');
   if (miss.length) { $('ab-miss').textContent = 'חסר: ' + miss.join(', '); return; }
-  const o = {id: AB.id || '', kind: AB.kind, from: AB.from, to: AB.to, reason: AB.reason || '', pay: AB.pay || '', notes: $('ab-notes').value.trim(), file: AB.file ? {type: AB.file.type, b64: AB.file.b64, more: AB.file.more || []} : null};
+  const o = {id: AB.id || '', kind: AB.kind, from: AB.from, to: AB.to, days: AB.id ? undefined : (AB.sel || []), reason: AB.reason || '', pay: AB.pay || '', notes: $('ab-notes').value.trim(), file: AB.file ? {type: AB.file.type, b64: AB.file.b64, more: AB.file.more || []} : null};
   ABSAVING = true; drawAbs(); const my = SESSION;
   call('saveAbsence', ME, PIN, o).then(d => {
     ABSAVING = false; if (my !== SESSION) return; rememberData(d); DATA = withPending(d); abReset(); drawAll();
@@ -1588,7 +1599,7 @@ function drawAbsTables() {
   const L = abs.slice().sort((a, b) => a.emp.localeCompare(b.emp) || String(a.from).localeCompare(String(b.from)));
   let g = '<table><thead><tr><th>עובדת</th><th>סוג</th><th>תאריכים</th><th class="num">ימים</th><th>סיבה</th><th>ניצול ימי חופשה</th><th>אישור</th><th>הערות</th></tr></thead><tbody>';
   L.forEach(a => { const f = String(a.from).slice(0, 10), t = String(a.to).slice(0, 10), u = String(a.file || '');
-    g += '<tr><td>' + esc(a.emp) + '</td><td>' + esc(a.kind) + '</td><td>' + rangeTxt(f, t) + '</td><td class="num">' + (a.days || '') + '</td><td>' + esc(a.reason || '–') + '</td><td>' + esc(a.pay || '–') + '</td><td>'
+    g += '<tr><td>' + esc(a.emp) + '</td><td>' + esc(a.kind) + '</td><td>' + rangeTxt(f, t) + '</td><td class="num">' + (a.days || '') + (a.dayList ? '<div class="cap" style="margin:0;font-size:11px">' + esc(String(a.dayList).replace(/^'/, '')) + '</div>' : '') + '</td><td>' + esc(a.reason || '–') + '</td><td>' + esc(a.pay || '–') + '</td><td>'
       + (a.kind !== 'מחלה' ? '–' : /^https:\/\/(drive|docs)\.google\.com\//.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">לצפייה</a>' : '<span class="down">אין</span>') + '</td><td class="note">' + esc(String(a.notes || '').replace(/^'/, '')) + '</td></tr>'; });
   $('tb-absl').innerHTML = L.length ? g + '</tbody></table>' : '<div class="empty">אין דיווחים בחודש הזה.</div>';
 }
