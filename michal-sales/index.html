@@ -81,6 +81,8 @@ h1{font-weight:300;font-size:30px;margin:4px 0}
 .ckalert .in{background:#fff;border-radius:18px;max-width:380px;width:100%;padding:22px 20px 16px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .ckalert .ic{font-size:34px}.ckalert h3{margin:6px 0 4px;font-size:20px}.ckalert p{margin:0 0 14px;line-height:1.6}
 .ckalert button{width:100%;margin-top:8px}
+.mt-one{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;text-align:right}.mt-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mt-b button{width:auto;flex:1 1 30%;margin:0;padding:8px 6px;font-size:13px;border:1px solid var(--line);background:#FAF8F4;border-radius:10px;cursor:pointer}
+.ckalert .in{max-height:90vh;overflow:auto}
 .daygrid .dh{text-align:center;font-size:13px;color:var(--muted);padding-bottom:2px}
 .daygrid button,.timegrid button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;text-align:center;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;min-width:0}
 .daygrid button small{display:block;font-size:11px;font-weight:400;color:var(--gold-dark);line-height:1.1}
@@ -650,7 +652,7 @@ function autoLogin() {
 }
 function logout() {
   if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. לצאת בכל זאת? מה שלא נשמר יאבד.')) return;
-  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
+  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); MTALERT = ''; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
 }
 
 /* ---------- שמירה ברקע ---------- */
@@ -729,7 +731,35 @@ function showTab(t) {
   $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t === 't-all') loadAll();
 }
-function drawAll() { drawCards(); if (CAPS.meet) drawMeets(); if (CAPS.stud) drawStuds(); drawSide(); ckAlert(); }
+function drawAll() { drawCards(); if (CAPS.meet) drawMeets(); if (CAPS.stud) drawStuds(); drawSide(); ckAlert(); meetAlert(); }
+// חלון שאלה כללי (באותו עיצוב של תזכורת הצ'קליסט). btns: [ערך, טקסט, מחלקה].
+function askBox(ic, title, html, btns, cb) {
+  const box = document.createElement('div'); box.className = 'ckalert'; box.setAttribute('role', 'alertdialog');
+  box.innerHTML = '<div class="in"><div class="ic">' + ic + '</div><h3>' + title + '</h3><p>' + html + '</p>' + btns.map(b => '<button type="button" class="' + b[2] + '" data-a="' + b[0] + '">' + b[1] + '</button>').join('') + '</div>';
+  document.body.appendChild(box);
+  box.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; box.remove(); cb(b.dataset.a); });
+}
+// בכניסה: פגישות מימים שעברו שעדיין "נקבעה". מעדכנים כאן בלחיצה. "אחר כך" – עד הכניסה הבאה.
+let MTALERT = '';
+function meetAlert() {
+  if (!CAPS.meet || LOADING || isDemo() || MTALERT === ME || document.querySelector('.ckalert')) return;
+  const t = todayStr(), late = (DATA.meets || []).filter(m => m.status === BOOT.meet[0] && !m._pending && m.when && m.when.slice(0, 10) < t).sort((a, b) => String(a.when).localeCompare(String(b.when)));
+  if (!late.length) return;
+  MTALERT = ME;
+  const box = document.createElement('div'); box.className = 'ckalert mtalert'; box.setAttribute('role', 'alertdialog');
+  const draw = () => {
+    const left = late.filter(m => !m._done);
+    if (!left.length) { box.remove(); toast('תודה, הכול מעודכן ✓'); return; }
+    box.innerHTML = '<div class="in"><div class="ic">📅</div><h3>שימי לב, ' + esc(first()) + '</h3><p>' + (left.length === 1 ? 'יש פגישה אחת שעברה ועוד לא עדכנת מה קרה:' : 'יש ' + left.length + ' פגישות שעברו ועוד לא עדכנת מה קרה:') + '</p>'
+      + left.slice(0, 4).map(m => '<div class="mt-one"><b>' + esc(m.cust) + '</b> · ' + shortDT(m.when) + '<div class="mt-b">' + BOOT.meet.slice(1).map(st => '<button type="button" data-id="' + esc(m.id) + '" data-s="' + esc(st) + '">' + esc(st) + '</button>').join('') + '</div></div>').join('')
+      + (left.length > 4 ? '<p class="cap">ועוד ' + (left.length - 4) + ' במסך הפגישות.</p>' : '')
+      + '<button class="cancel" type="button" data-a="later">אחר כך</button></div>';
+  };
+  draw(); document.body.appendChild(box);
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'later') { box.remove(); return; }
+    if (b.dataset.s) { const m = late.find(x => x.id === b.dataset.id); if (m) { m._done = 1; meetStatus(m.id, b.dataset.s); } draw(); } });
+}
 
 function chips(el, arr, key, label) {
   $(el).innerHTML = arr.map(v => '<button type="button" class="chip' + (F[key] === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(label ? label(v) : v) + '</button>').join('');
@@ -788,8 +818,11 @@ function missCard() {
   $('f-miss').textContent = m.length ? 'חסר: ' + m.join(', ') : '';
   return m;
 }
-function saveCard() {
+function saveCard(ok) {
   TRIED = true; if (missCard().length) return;
+  if (!ok && F.stage === STG.open && F.paid === 'כן') { askBox('💳', 'סימנת שהיא שילמה', 'אם היא שילמה, היא כבר סגרה.<br>לסמן "סגרה"?', [['yes', 'כן, היא סגרה', 'save'], ['no', 'לא, להשאיר הצעה', 'cancel']], a => {
+    if (a === 'yes') { F.stage = STG.closed; renderCard(); if (missCard().length) { $('f-miss').scrollIntoView({behavior: 'smooth', block: 'center'}); return; } }
+    saveCard(true); }); return; }
   const c = {
     id: F.id || '', stage: F.stage, niche: F.niche, cust: $('f-cust').value.trim(), phone: $('f-phone').value.trim(),
     what: $('f-what').value.trim(), amount: num($('f-amt').value), started: F.started, paid: F.paid, pay: F.pay || '',
@@ -816,7 +849,9 @@ function editCard(id) {
   renderCard(); $('f-miss').textContent = '';
   showTab('t-cards'); window.scrollTo({top: 0, behavior: 'smooth'});
 }
-function isLate(c) { return c.stage === STG.open && c.follow && c.follow <= localISO(new Date()); }
+function isLate(c) { return c.stage === STG.open && ((c.follow && c.follow <= localISO(new Date())) || paidOpen(c)); }
+// הצעה פתוחה שמסומן בה ששילמה: כנראה סגרה ולא עודכן השלב. העובדת מחליטה, אנחנו רק מסמנים לה.
+function paidOpen(c) { return c.stage === STG.open && c.paid === 'כן'; }
 function drawCards() {
   drawHero();
   const cur = curMonth(), cs = DATA.cards || [];
@@ -832,7 +867,8 @@ function drawCards() {
   if (!list.length) { $('c-list').innerHTML = '<div class="empty">' + (CF === 'late' ? 'אין כרגע לקוחות שצריך לחזור אליהן.' : 'אין כרטיסים להצגה.') + '</div>'; return; }
   $('c-list').innerHTML = list.map(c => {
     let badge = '';
-    if (c.stage === STG.open) badge = isLate(c) ? '<span class="badge b-late">לחזור אליה</span>' : '<span class="badge b-open">הצעה</span>';
+    if (paidOpen(c)) badge = '<span class="badge b-late">שילמה? לעדכן שלב</span>';
+    else if (c.stage === STG.open) badge = isLate(c) ? '<span class="badge b-late">לחזור אליה</span>' : '<span class="badge b-open">הצעה</span>';
     else if (c.stage === STG.lost) badge = '<span class="badge">לא מעוניינת</span>';
     else badge = '<span class="badge b-ok">סגרה</span>' + (c.started === 'כן' ? '<span class="badge b-ok">התחילה טיפול</span>' : '');
     if (c._pending) badge += pendTag;
@@ -1296,7 +1332,7 @@ function ckAlert() {
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.a === 'off') { try { localStorage.setItem(key, '1'); } catch (x) {} }
     if (b.dataset.a === 'fill') { CKD = 'y'; CKE = null; drawCheck(); setTimeout(() => $('ck-card').scrollIntoView({behavior: 'smooth', block: 'start'}), 50); }
-    box.remove(); });
+    box.remove(); meetAlert(); });
 }
 $('ck-body').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
