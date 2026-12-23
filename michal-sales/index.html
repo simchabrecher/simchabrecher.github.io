@@ -363,7 +363,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
 
         <div class="field"><label>לקוחה חדשה או חידוש</label><div class="chips" id="f-nc"></div></div>
         <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="f-notes" autocomplete="off"></div>
-        <button class="save" id="f-save" onclick="saveCard()">שמירה</button>
+        <button class="save" id="f-save" onclick="saveCard(false, false)">שמירה</button>
         <button class="cancel hide" id="f-cancel" onclick="resetCard()">ביטול העריכה, חזרה לרישום חדש</button>
         <button class="cancel del hide" id="f-del" onclick="delItem('cards', F.id, F.cust0)">מחיקת הכרטיס</button>
         <div class="missing" id="f-miss"></div>
@@ -819,11 +819,24 @@ function missCard() {
   $('f-miss').textContent = m.length ? 'חסר: ' + m.join(', ') : '';
   return m;
 }
-function saveCard(ok) {
+// לקוחה שכבר רשומה (אותו טלפון) אצל עובדת כלשהי ב־60 הימים האחרונים: שואלים לפני שממשיכים. אם הבדיקה לא עונה תוך 6 שניות – ממשיכים.
+let CDUP = false;
+const normPh = p => { let d = String(p || '').replace(/\D/g, ''); if (d.indexOf('972') === 0) d = '0' + d.slice(3); return d; };
+function cardDupAsk(phone, id, go) {
+  if (CDUP) return; if (!normPh(phone) || isDemo()) { go(); return; }
+  const tk = CDUP = {};
+  const done = r => { if (CDUP !== tk) return; CDUP = false;
+    if (!r) { go(); return; }
+    const who = r.emp === 'את' ? 'כבר רשמת' : esc(r.emp) + ' כבר רשמה';
+    askBox('👯', 'הלקוחה כבר רשומה?', who + ' לקוחה עם הטלפון הזה' + (r.cust ? ' (' + esc(r.cust) + ')' : '') + ', ב־' + esc(r.date) + ', ' + esc(r.stage) + '.<br>כדאי לבדוק איתה שזו לא אותה לקוחה.<br>להמשיך בכל זאת?', [['yes', 'כן, להמשיך', 'save'], ['no', 'לא, לעצור', 'cancel']], a => { if (a === 'yes') go(); }); };
+  setTimeout(() => done(null), 6000);
+  call('cardDup', ME, PIN, phone, id || '').then(done, () => done(null));
+}
+function saveCard(ok, dok) {
   TRIED = true; if (missCard().length) return;
   if (!ok && F.stage === STG.open && F.paid === 'כן') { askBox('💳', 'סימנת שהיא שילמה', 'אם היא שילמה, היא כבר סגרה.<br>לסמן "סגרה"?', [['yes', 'כן, היא סגרה', 'save'], ['no', 'לא, להשאיר הצעה', 'cancel']], a => {
     if (a === 'yes') { F.stage = STG.closed; renderCard(); if (missCard().length) { $('f-miss').scrollIntoView({behavior: 'smooth', block: 'center'}); return; } }
-    saveCard(true); }); return; }
+    saveCard(true, dok); }); return; }
   const c = {
     id: F.id || '', stage: F.stage, niche: F.niche, cust: $('f-cust').value.trim(), phone: $('f-phone').value.trim(),
     what: $('f-what').value.trim(), amount: num($('f-amt').value), started: F.started, paid: F.paid, pay: F.pay || '',
@@ -831,6 +844,7 @@ function saveCard(ok) {
   };
   if (c.stage === STG.closed && c.paid === 'כן' && !c.paidAmt) c.paidAmt = c.amount;
   const old = c.id ? (DATA.cards.find(x => x.id === c.id) || {}) : {};
+  if (!dok && normPh(c.phone) && normPh(c.phone) !== normPh(old.phone)) { cardDupAsk(c.phone, c.id, () => saveCard(true, true)); return; }
   const nowS = localISO(new Date());
   const view = Object.assign({}, old, c, {
     closeDate: c.stage === STG.closed ? (old.closeDate || c.closeDate || todayStr()) : (old.closeDate || ''),
@@ -1090,7 +1104,7 @@ function wizWho() {
   if (!W.cust) { $('w-miss').textContent = 'צריך לכתוב את שם הלקוחה'; $('w-cust').focus(); return; }
   if (W.stage === STG.open && !W.phone) { $('w-miss').textContent = 'בהצעה צריך טלפון, כדי לחזור אליה'; $('w-phone').focus(); return; }
   if (phoneBad(W.phone)) { $('w-miss').textContent = PHONE_MSG; $('w-phone').focus(); return; }
-  wizNext();
+  cardDupAsk(W.phone, '', wizNext);
 }
 function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; } W.amount = a; wizNext(); }
 function wizFollow() { const v = $('w-follow').value; if (!v) { $('w-miss').textContent = 'בחרי מתי לחזור אליה'; return; } W.follow = v; wizSave(); }
@@ -1206,8 +1220,8 @@ function saveMeet(ok) {
   if (miss.length) { $('m-miss').textContent = 'חסר: ' + miss.join(', '); return; }
   // פגישה כפולה: אותו טלפון באותו יום (גם אצל עובדת אחרת). אם הבדיקה לא עונה תוך 6 שניות – שומרים כרגיל.
   if (!ok && !isDemo()) {
-    MDUP = true; const btn = $('m-save'), old = btn.textContent; btn.textContent = 'בודקת...';
-    const done = r => { if (!MDUP) return; MDUP = false; btn.textContent = old;
+    const tk = MDUP = {}; const btn = $('m-save'), old = btn.textContent; btn.textContent = 'בודקת...';
+    const done = r => { if (MDUP !== tk) return; MDUP = false; btn.textContent = old;
       if (!r) { saveMeet(true); return; }
       const who = r.emp === 'את' ? 'כבר רשמת' : esc(r.emp) + ' כבר רשמה';
       askBox('👯', 'אולי זו פגישה כפולה?', who + ' פגישה עם הטלפון הזה באותו יום, בשעה ' + esc(r.when) + '.<br>לרשום בכל זאת?', [['yes', 'כן, לרשום בכל זאת', 'save'], ['no', 'לא, לא לרשום', 'cancel']], a => { if (a === 'yes') saveMeet(true); }); };
