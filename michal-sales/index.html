@@ -395,7 +395,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
         <input type="hidden" id="m-when">
         <div class="field"><label>הערות <small>(לא חובה)</small></label><input class="inp" id="m-notes" autocomplete="off"></div>
         <div id="m-editflag" class="edit-flag hide"></div>
-        <button class="save" id="m-save" onclick="saveMeet()">שמירת הפגישה</button>
+        <button class="save" id="m-save" onclick="saveMeet(false)">שמירת הפגישה</button>
         <button class="cancel hide" id="m-cancel" onclick="resetMeet()">ביטול העריכה</button>
         <div class="missing" id="m-miss"></div>
       </div>
@@ -1196,11 +1196,24 @@ function editMeet(id) {
   $('m-editflag').textContent = 'את מעדכנת את הפגישה עם ' + m.cust + '.'; $('m-editflag').classList.remove('hide');
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
-function saveMeet() {
+let MDUP = false;
+function saveMeet(ok) {
+  if (MDUP) return;
   const m = {cust: $('m-cust').value.trim(), phone: $('m-phone').value.trim(), when: $('m-when').value, notes: $('m-notes').value.trim(), status: MEDIT ? MEDIT.status : BOOT.meet[0]};
   if (MEDIT) m.id = MEDIT.id;
   const miss = []; if (!m.cust) miss.push('שם הלקוחה'); if (!m.phone) miss.push('טלפון'); else if (phoneBad(m.phone)) miss.push('טלפון תקין (נייד 10 ספרות, נייח 9)'); if (!m.when) miss.push(MW.day ? 'שעת הפגישה' : 'יום ושעת הפגישה');
   if (miss.length) { $('m-miss').textContent = 'חסר: ' + miss.join(', '); return; }
+  // פגישה כפולה: אותו טלפון באותו יום (גם אצל עובדת אחרת). אם הבדיקה לא עונה תוך 6 שניות – שומרים כרגיל.
+  if (!ok && !isDemo()) {
+    MDUP = true; const btn = $('m-save'), old = btn.textContent; btn.textContent = 'בודקת...';
+    const done = r => { if (!MDUP) return; MDUP = false; btn.textContent = old;
+      if (!r) { saveMeet(true); return; }
+      const who = r.emp === 'את' ? 'כבר רשמת' : esc(r.emp) + ' כבר רשמה';
+      askBox('👯', 'אולי זו פגישה כפולה?', who + ' פגישה עם הטלפון הזה באותו יום, בשעה ' + esc(r.when) + '.<br>לרשום בכל זאת?', [['yes', 'כן, לרשום בכל זאת', 'save'], ['no', 'לא, לא לרשום', 'cancel']], a => { if (a === 'yes') saveMeet(true); }); };
+    setTimeout(() => done(null), 6000);
+    call('meetDup', ME, PIN, m.phone, m.when, m.id || '').then(done, () => done(null));
+    return;
+  }
   const nowS = localISO(new Date()), created = MEDIT ? MEDIT.created : nowS;
   toast(MEDIT ? 'הפגישה עודכנה ✓' : 'הפגישה נשמרה ✓'); resetMeet();
   enqueue('saveMeeting', 'meets', m, Object.assign({}, m, {id: m.id || '', created: created, updated: nowS}));
