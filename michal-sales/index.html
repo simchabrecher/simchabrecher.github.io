@@ -840,7 +840,7 @@ function saveCard(ok, dok) {
   const c = {
     id: F.id || '', stage: F.stage, niche: F.niche, cust: $('f-cust').value.trim(), phone: $('f-phone').value.trim(),
     what: $('f-what').value.trim(), amount: num($('f-amt').value), started: F.started, paid: F.paid, pay: F.pay || '',
-    paidAmt: num($('f-paidAmt').value), nc: F.nc, follow: $('f-follow').value, closeDate: $('f-cdate').value, notes: $('f-notes').value.trim()
+    paidAmt: num($('f-paidAmt').value), nc: F.nc, follow: F.stage === STG.open ? openDay($('f-follow').value) : $('f-follow').value, closeDate: $('f-cdate').value, notes: $('f-notes').value.trim()
   };
   if (c.stage === STG.closed && c.paid === 'כן' && !c.paidAmt) c.paidAmt = c.amount;
   const old = c.id ? (DATA.cards.find(x => x.id === c.id) || {}) : {};
@@ -850,7 +850,7 @@ function saveCard(ok, dok) {
     closeDate: c.stage === STG.closed ? (old.closeDate || c.closeDate || todayStr()) : (old.closeDate || ''),
     created: old.created || nowS, updated: nowS
   });
-  toast(F.id ? 'הכרטיס עודכן ✓' : (c.stage === STG.open ? 'ההצעה נשמרה ✓' : 'המכירה נשמרה ✓'));
+  toast(c.follow !== $('f-follow').value ? 'נשמר ✓ בשישי ובשבת סגור, החזרה עברה ליום ראשון' : F.id ? 'הכרטיס עודכן ✓' : (c.stage === STG.open ? 'ההצעה נשמרה ✓' : 'המכירה נשמרה ✓'));
   resetCard(); enqueue('saveCard', 'cards', c, view);
 }
 function editCard(id) {
@@ -1025,6 +1025,13 @@ function wizSteps() { return ['stage', 'niche', 'nc', 'who', 'amt', W.stage === 
 function wizGo(i) { WS = Math.max(0, Math.min(i, wizSteps().length - 1)); drawWiz(); }
 function wizNext() { wizGo(WS + 1); }
 function plusDays(n, h) { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h || 10, 0, 0, 0); return localISO(d); }
+// המכון סגור בשישי ובשבת: חזרה ללקוחה שנופלת על אחד מהם עוברת ליום ראשון, באותה שעה.
+function openDay(v) { if (!v) return v; const d = new Date(v); if (isNaN(d) || d.getDay() < 5) return v; d.setDate(d.getDate() + 7 - d.getDay()); return localISO(d).slice(0, v.length); }
+function followTiles() {
+  const seen = {};
+  return [['מחר', 1], ['בעוד יומיים', 2], ['בעוד 3 ימים', 3], ['בעוד שבוע', 7], ['בעוד שבועיים', 14]].map(x => { const v = plusDays(x[1]), o = openDay(v); return [o === v ? x[0] : 'ביום ראשון', o]; })
+    .filter(x => { const k = x[1].slice(0, 10); if (seen[k]) return false; seen[k] = 1; return true; });
+}
 function wizMore(open) {
   return '<div class="more"><button class="linkish" onclick="$(\'w-more\').classList.toggle(\'hide\')">+ עוד פרטים (לא חובה)</button><div id="w-more" class="hide">'
     + (open ? '' : '<div class="field"><label>התחילה טיפול?</label><div class="chips" id="w-started">' + ['כן', 'לא'].map(v => '<button type="button" class="chip' + (W.started === v ? ' on' : '') + '" data-v="' + v + '">' + v + '</button>').join('') + '</div></div>'
@@ -1066,7 +1073,7 @@ function drawWiz() {
       + '<div class="more"><button class="linkish" onclick="$(\'w-part\').classList.toggle(\'hide\')">שילמה רק חלק מהסכום?</button>'
       + '<div id="w-part" class="field' + (W.paidAmt && W.paidAmt !== W.amount ? '' : ' hide') + '"><input class="inp" id="w-paidAmt" inputmode="decimal" placeholder="כמה שולם עד עכשיו (₪)" value="' + (W.paidAmt && W.paidAmt !== W.amount ? W.paidAmt : '') + '"></div></div>' + wizMore(false);
   } else if (st === 'follow') {
-    const q = [['מחר', plusDays(1)], ['בעוד יומיים', plusDays(2)], ['בעוד 3 ימים', plusDays(3)], ['בעוד שבוע', plusDays(7)], ['בעוד שבועיים', plusDays(14)]];
+    const q = followTiles();
     h += '<div class="wz-q">מתי לחזור אליה?</div><p class="wz-h">לחיצה, והרישום נשמר ✔ נזכיר לך ברשימה בצד</p><div class="tiles">'
       + q.map(x => '<button class="tile" data-f="' + x[1] + '"><span class="ic">⏰</span>' + x[0] + '<small>' + shortD(x[1]) + ' · 10:00</small></button>').join('') + '</div>'
       + '<div class="more"><label class="wz-h" style="display:block;margin-bottom:6px">או תאריך ושעה מדויקים:</label><input class="inp" id="w-follow" type="datetime-local" value="' + esc(W.follow || '') + '">'
@@ -1107,7 +1114,7 @@ function wizWho() {
   cardDupAsk(W.phone, '', wizNext);
 }
 function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; } W.amount = a; wizNext(); }
-function wizFollow() { const v = $('w-follow').value; if (!v) { $('w-miss').textContent = 'בחרי מתי לחזור אליה'; return; } W.follow = v; wizSave(); }
+function wizFollow() { const v = $('w-follow').value; if (!v) { $('w-miss').textContent = 'בחרי מתי לחזור אליה'; return; } W.follow = openDay(v); wizSave(); if (v !== openDay(v)) toast('בשישי ובשבת המכון סגור. החזרה עברה ליום ראשון'); }
 function wizSave() {
   if ($('w-notes')) W.notes = $('w-notes').value.trim();
   if ($('w-cdate') && $('w-cdate').value) W.cdate = $('w-cdate').value;
