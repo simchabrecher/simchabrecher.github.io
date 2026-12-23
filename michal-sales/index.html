@@ -517,7 +517,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
     <div class="card" style="margin-bottom:16px"><h2>לפי עובדת</h2><p class="cap">מכירות שנסגרו בחודש, הצעות שניתנו בחודש, והבונוס לפי מודל התגמול של כל עובדת. הבונוס נספר בחודש שבו העסקה נסגרה והלקוחה שילמה.</p><div class="scroll" id="tb-emp"></div></div>
     <div class="grid2">
       <div class="card"><h2>פגישות שתואמו</h2><p class="cap">לפי מועד הפגישה, ופגישה בלי מועד לפי יום הרישום</p><div class="scroll" id="tb-meet"></div></div>
-      <div class="card"><h2>תלמידות בית הספר</h2><p class="cap">לפי קורס. הבונוס על תלמידות שנרשמו (גם אם עוד לא שילמו)</p><div class="scroll" id="tb-stud"></div></div>
+      <div class="card"><h2>תלמידות בית הספר</h2><p class="cap">לפי קורס. הבונוס רק על תלמידות ששילמו, בחודש שבו שילמו</p><div class="scroll" id="tb-stud"></div></div>
     </div>
     <div class="card"><h2>הצעות פתוחות</h2><p class="cap">לקוחות שקיבלו הצעה ועוד לא סגרו. מועד שכבר עבר מסומן בכתום.</p><div class="scroll" id="tb-open"></div></div>
     <div class="card" style="margin-top:16px"><h2>מחלה וחופש לפי עובדת</h2><p class="cap">לפי היום הראשון של כל דיווח. "ימים" הם ימי עבודה בלי שבת. לחופש: מה שהעובדת ביקשה, וההחלטה אצלך.</p><div class="scroll" id="tb-abs"></div></div>
@@ -1613,11 +1613,11 @@ function drawMeetTable() {
 }
 function drawStudTable() {
   const G = SSTG(), all = MD.studs.filter(x => (x.created || '').slice(0, 7) === MM);
-  const off = all.filter(x => x.stage === G[0]), st = all.filter(x => x.stage !== G[0]), paid = st.filter(x => x.stage === G[2]);
+  const off = all.filter(x => x.stage === G[0]), st = all.filter(x => x.stage !== G[0]), paid = MD.studs.filter(x => x.stage === G[2] && String(x.payDate || x.created || '').slice(0, 7) === MM);
   const names = Object.keys(MD.courses);
-  let h = '<table><thead><tr><th>קורס</th><th class="num">בהצעת מחיר</th><th class="num">נרשמו</th><th class="num">מתוכן שילמו</th><th class="num">בונוס</th></tr></thead><tbody>';
-  names.forEach(n => { const k = st.filter(x => x.course === n).length; h += '<tr><td>' + esc(n) + '</td><td class="num">' + off.filter(x => x.course === n).length + '</td><td class="num">' + k + '</td><td class="num">' + paid.filter(x => x.course === n).length + '</td><td class="num">' + money(k * MD.courses[n]) + '</td></tr>'; });
-  h += '<tr class="total"><td>סך הכול</td><td class="num">' + off.length + '</td><td class="num">' + st.length + '</td><td class="num">' + paid.length + '</td><td class="num">' + money(sum(st, x => MD.courses[x.course] || 0)) + '</td></tr>';
+  let h = '<table><thead><tr><th>קורס</th><th class="num">בהצעת מחיר</th><th class="num">נרשמו</th><th class="num">שילמו החודש</th><th class="num">בונוס</th></tr></thead><tbody>';
+  names.forEach(n => { const k = st.filter(x => x.course === n).length, pk = paid.filter(x => x.course === n).length; h += '<tr><td>' + esc(n) + '</td><td class="num">' + off.filter(x => x.course === n).length + '</td><td class="num">' + k + '</td><td class="num">' + pk + '</td><td class="num">' + money(pk * MD.courses[n]) + '</td></tr>'; });
+  h += '<tr class="total"><td>סך הכול</td><td class="num">' + off.length + '</td><td class="num">' + st.length + '</td><td class="num">' + paid.length + '</td><td class="num">' + money(sum(paid, x => MD.courses[x.course] || 0)) + '</td></tr>';
   $('tb-stud').innerHTML = h + '</tbody></table>';
 }
 function drawOpen(open) {
