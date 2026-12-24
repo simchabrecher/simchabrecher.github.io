@@ -317,6 +317,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
   <div class="shell"><div class="main">
   <!-- לקוחות -->
   <div class="wrap" id="t-cards">
+    <div class="card hide" id="sale-todo" style="margin-bottom:18px"></div>
     <div class="hero">
       <div class="card"><div class="spark"></div>
         <div class="greet" id="greet"></div>
@@ -517,6 +518,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
     <div class="card" style="margin-bottom:16px"><h2>לפי עובדת</h2><p class="cap">מכירות שנסגרו בחודש, הצעות שניתנו בחודש, והבונוס לפי מודל התגמול של כל עובדת. הבונוס נספר בחודש שבו העסקה נסגרה והלקוחה שילמה.</p><div class="scroll" id="tb-emp"></div></div>
     <div class="grid2">
       <div class="card"><h2>פגישות שתואמו</h2><p class="cap">לפי מועד הפגישה, ופגישה בלי מועד לפי יום הרישום</p><div class="scroll" id="tb-meet"></div></div>
+      <div class="card"><h2>נסגרה עסקה, וחסרים פרטי המכירה</h2><p class="cap">פגישות מכל החודשים שסומן בהן "נסגרה עסקה" ולא נרשמה מכירה</p><div class="scroll" id="tb-nosale"></div></div>
       <div class="card"><h2>תלמידות בית הספר</h2><p class="cap">לפי קורס. הבונוס רק על תלמידות ששילמו, בחודש שבו שילמו</p><div class="scroll" id="tb-stud"></div></div>
     </div>
     <div class="card"><h2>הצעות פתוחות</h2><p class="cap">לקוחות שקיבלו הצעה ועוד לא סגרו. מועד שכבר עבר מסומן בכתום.</p><div class="scroll" id="tb-open"></div></div>
@@ -653,15 +655,16 @@ function autoLogin() {
 }
 function logout() {
   if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. לצאת בכל זאת? מה שלא נשמר יאבד.')) return;
-  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); MTALERT = ''; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
+  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); MTALERT = ''; SLALERT = ''; HOLD = false; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
 }
 
 /* ---------- שמירה ברקע ---------- */
 // כל שמירה נכנסת לתור ונשלחת לשרת ברקע, אחת אחרי השנייה. העובדת ממשיכה לעבוד בינתיים.
 const Q = []; let QRUN = false;
 function withPending(d) {
-  d = {cards: (d.cards || []).slice(), meets: (d.meets || []).slice(), studs: (d.studs || []).slice(), abs: (d.abs || []).slice(), chk: (d.chk || []).slice(), month: d.month, now: d.now};
+  d = {cards: (d.cards || []).slice(), meets: (d.meets || []).slice(), studs: (d.studs || []).slice(), abs: (d.abs || []).slice(), chk: (d.chk || []).slice(), sale: (d.sale || []).slice(), month: d.month, now: d.now};
   Q.forEach(j => {
+    if (j.obj.meetId) { d.sale = d.sale.filter(x => x.id !== j.obj.meetId); d.meets = d.meets.map(m => m.id === j.obj.meetId ? Object.assign({}, m, {status: BOOT.meet[3], closer: ME, saleId: 'new'}) : m); }
     if (j.del) { d[j.list] = d[j.list].filter(x => x.id !== j.obj.id); return; }
     const list = d[j.list], o = Object.assign({}, j.view, {_pending: 1});
     const i = j.obj.id ? list.findIndex(x => x.id === j.obj.id) : -1;
@@ -732,7 +735,7 @@ function showTab(t) {
   $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t === 't-all') loadAll();
 }
-function drawAll() { drawCards(); if (CAPS.meet) drawMeets(); if (CAPS.stud) drawStuds(); drawSide(); ckAlert(); meetAlert(); }
+function drawAll() { drawCards(); drawSaleTodo(); if (CAPS.meet) drawMeets(); if (CAPS.stud) drawStuds(); drawSide(); ckAlert(); meetAlert(); }
 // חלון שאלה כללי (באותו עיצוב של תזכורת הצ'קליסט). btns: [ערך, טקסט, מחלקה].
 function askBox(ic, title, html, btns, cb) {
   const box = document.createElement('div'); box.className = 'ckalert'; box.setAttribute('role', 'alertdialog');
@@ -743,9 +746,10 @@ function askBox(ic, title, html, btns, cb) {
 // בכניסה: פגישות מימים שעברו שעדיין "נקבעה". מעדכנים כאן בלחיצה. "אחר כך" – עד הכניסה הבאה.
 let MTALERT = '';
 function meetAlert() {
-  if (!CAPS.meet || LOADING || isDemo() || MTALERT === ME || document.querySelector('.ckalert')) return;
+  if (HOLD || LOADING || isDemo() || document.querySelector('.ckalert')) return;
+  if (!CAPS.meet || MTALERT === ME) { saleAlert(); return; }
   const t = todayStr(), late = (DATA.meets || []).filter(m => m.status === BOOT.meet[0] && !m._pending && m.when && m.when.slice(0, 10) < t).sort((a, b) => String(a.when).localeCompare(String(b.when)));
-  if (!late.length) return;
+  if (!late.length) { saleAlert(); return; }
   MTALERT = ME;
   const box = document.createElement('div'); box.className = 'ckalert mtalert'; box.setAttribute('role', 'alertdialog');
   const draw = () => {
@@ -758,8 +762,61 @@ function meetAlert() {
   };
   draw(); document.body.appendChild(box);
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.a === 'later') { box.remove(); return; }
+    if (b.dataset.a === 'later') { box.remove(); saleAlert(); return; }
+    if (b.dataset.s === BOOT.meet[3]) { box.remove(); closeFlow(b.dataset.id, true); return; }
     if (b.dataset.s) { const m = late.find(x => x.id === b.dataset.id); if (m) { m._done = 1; meetStatus(m.id, b.dataset.s); } draw(); } });
+}
+
+/* ---------- מפגישה שנסגרה למכירה ---------- */
+// "נסגרה עסקה" לא נשמר לבד: מי שסגרה רושמת את פרטי המכירה, והמכירה על שמה (החלטה של שמחה, 24.12.2026).
+function closeFlow(id, back) {
+  const m = (DATA.meets || []).find(x => x.id === id) || (DATA.sale || []).find(x => x.id === id); if (!m) return;
+  if (m._pending) { toast('הפגישה עוד נשמרת, רגע אחד'); return; }
+  const again = () => { if (back) { MTALERT = ''; meetAlert(); } };
+  const mine = !m.emp || m.emp === ME;
+  const btns = [['me', '💰 אני סגרתי, לרשום את המכירה', 'save']];
+  if (mine) btns.push(['other', 'עובדת אחרת סגרה', 'cancel']);
+  btns.push(['exists', 'המכירה כבר רשומה במערכת', 'cancel'], ['no', 'ביטול', 'cancel']);
+  askBox('🤝', 'מי סגרה את העסקה?', esc(m.cust) + ' · ' + shortDT(m.when) + '<br>המכירה נרשמת על שם מי שסגרה אותה בפגישה.', btns, a => {
+    if (a === 'me') startSale(m, back);
+    else if (a === 'exists') sendClosed({id: id, how: 'exists'}, 'הפגישה קושרה למכירה ✓', again);
+    else if (a === 'other') {
+      const st = BOOT.staff.filter(x => x.name !== ME && x.role !== 'הדגמה');
+      askBox('👩', 'מי סגרה?', 'היא תקבל תזכורת להשלים את פרטי המכירה.', st.map((x, i) => [String(i), esc(x.name), 'cancel']).concat([['no', '→ חזרה', 'cancel']]), b => {
+        if (b === 'no') { closeFlow(id, back); return; }
+        sendClosed({id: id, how: 'other', closer: st[Number(b)].name}, 'עודכן ✓ ' + st[Number(b)].name + ' תשלים את הפרטים', again); });
+    } else again();
+  });
+}
+function sendClosed(x, ok, after) {
+  const my = SESSION; HOLD = true; toast('שומר...');
+  call('meetClosed', ME, PIN, x).then(d => { if (my !== SESSION) return; rememberData(d); DATA = withPending(d); drawAll(); toast(ok); HOLD = false; after(); })
+    .catch(e => { if (my !== SESSION) return; HOLD = false; askBox('⚠️', 'לא נשמר', esc(errMsg(e)), [['ok', 'הבנתי', 'save']], after); });
+}
+// פותח את טופס המכירה הרגיל, עם השם, הטלפון ותאריך הפגישה כבר בפנים.
+function startSale(m, back) {
+  HOLD = !!back;
+  showTab('t-cards'); resetCard(); wizReset();
+  const day = String(m.when || '').slice(0, 10), t = todayStr();
+  Object.assign(W, {stage: STG.closed, cust: m.cust, phone: m.phone || '', cdate: day && day < t ? day : t, meetId: m.id, back: !!back});
+  $('full').classList.add('hide'); $('wiz').classList.remove('hide'); wizGo(1);
+  setTimeout(() => $('wiz').scrollIntoView({behavior: 'smooth', block: 'center'}), 60);
+}
+function drawSaleTodo() {
+  const l = LOADING ? [] : (DATA.sale || []), e = $('sale-todo');
+  e.classList.toggle('hide', !l.length); if (!l.length) { e.innerHTML = ''; return; }
+  e.innerHTML = '<h2>💰 חסרים פרטי המכירה <small>(' + l.length + ')</small></h2><p class="cap">בפגישות האלה סומן "נסגרה עסקה", אבל המכירה עצמה עוד לא נרשמה.</p><div class="list">'
+    + l.map(m => '<div class="item late"><div class="n">' + esc(m.cust) + '</div><div class="a">' + shortDT(m.when) + '</div><div class="d">' + (m.emp !== ME ? 'את הפגישה תיאמה ' + esc(m.emp) : '') + '</div><div></div><div class="acts"><button type="button" class="adv" data-sale="' + esc(m.id) + '">להשלים את הפרטים</button></div></div>').join('') + '</div>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('#sale-todo [data-sale]'); if (b) closeFlow(b.dataset.sale); });
+// תזכורת אחת בכל כניסה.
+let SLALERT = '', HOLD = false; // HOLD: באמצע רישום מכירה מתוך התזכורת, לא מקפיצים תזכורת נוספת
+function saleAlert() {
+  const n = (DATA.sale || []).length;
+  if (!n || HOLD || LOADING || isDemo() || SLALERT === ME || document.querySelector('.ckalert')) return;
+  SLALERT = ME;
+  askBox('💰', 'חסרים פרטי המכירה', (n === 1 ? 'יש פגישה אחת שנסגרה בה עסקה' : 'יש ' + n + ' פגישות שנסגרה בהן עסקה') + ', אבל המכירה עוד לא נרשמה.', [['go', 'להשלים עכשיו', 'save'], ['later', 'אחר כך', 'cancel']], a => {
+    if (a === 'go') { showTab('t-cards'); $('sale-todo').scrollIntoView({behavior: 'smooth', block: 'start'}); } });
 }
 
 function chips(el, arr, key, label) {
@@ -1122,6 +1179,8 @@ function wizSave() {
   const c = {id: '', stage: W.stage, niche: W.niche, cust: W.cust, phone: W.phone || '', what: W.what || '', amount: W.amount,
     started: open ? 'לא' : (W.started || 'לא'), paid: open ? 'לא' : (W.paid || 'לא'), pay: open ? '' : (W.pay || ''),
     paidAmt: open ? 0 : (W.paidAmt || 0), nc: W.nc, follow: open ? W.follow : '', closeDate: open ? '' : W.cdate, notes: W.notes || ''};
+  if (W.meetId && !open) c.meetId = W.meetId;
+  const back = W.back;
   const nowS = localISO(new Date());
   const before = monthSum().sum;
   enqueue('saveCard', 'cards', c, Object.assign({}, c, {closeDate: c.closeDate, created: nowS, updated: nowS}));
@@ -1129,6 +1188,7 @@ function wizSave() {
   if (open) celebrate('🗓️', 'ההצעה נשמרה', 'נזכיר לך לחזור אל ' + c.cust + ' ב־' + shortDT(c.follow));
   else celebrate('🎉', PRAISE[Math.floor(Math.random() * PRAISE.length)], 'המכירה ל' + c.cust + ' נרשמה, ' + money(c.amount), crossed ? 'עברת את ' + money(crossed) + ' החודש! 🏆' : '');
   wizReset();
+  if (back) setTimeout(() => { HOLD = false; MTALERT = ''; meetAlert(); }, 4000);
 }
 
 /* ---------- פגישות ---------- */
@@ -1241,6 +1301,7 @@ function saveMeet(ok) {
   enqueue('saveMeeting', 'meets', m, Object.assign({}, m, {id: m.id || '', created: created, updated: nowS}));
 }
 function meetStatus(id, st) {
+  if (st === BOOT.meet[3]) { closeFlow(id); return; }
   const m = DATA.meets.find(x => x.id === id); if (!m) return;
   if (m._pending) { toast('הפגישה עוד נשמרת, רגע אחד'); return; }
   const o = Object.assign({}, m, {status: st}); delete o._pending;
@@ -1260,7 +1321,7 @@ function drawMeets() {
   if (!list.length) { $('m-list').innerHTML = LOADING ? loadingRow : '<div class="empty">אין פגישות להצגה.</div>'; return; }
   $('m-list').innerHTML = list.map(m => {
     const late = m.status === BOOT.meet[0] && m.when && m.when <= nowS;
-    const badge = m.status === BOOT.meet[0] ? (late ? '<span class="badge b-late">לעדכן מה קרה</span>' : '<span class="badge b-open">נקבעה</span>') : '<span class="badge' + (m.status === BOOT.meet[3] ? ' b-ok' : '') + '">' + esc(m.status) + '</span>';
+    const badge = m.status === BOOT.meet[0] ? (late ? '<span class="badge b-late">לעדכן מה קרה</span>' : '<span class="badge b-open">נקבעה</span>') : '<span class="badge' + (m.status === BOOT.meet[3] ? ' b-ok' : '') + '">' + esc(m.status) + '</span>' + (m.status === BOOT.meet[3] && !m.saleId && !m._pending ? '<span class="badge b-late">' + (m.closer && m.closer !== ME ? 'מחכה לפרטים מ' + esc(m.closer) : 'חסרים פרטי המכירה') + '</span>' : '');
     const acts = m._pending ? pendTag : BOOT.meet.slice(1).map(s => '<button data-id="' + esc(m.id) + '" data-s="' + esc(s) + '">' + esc(s) + '</button>').join('')
       + '<button data-id="' + esc(m.id) + '" data-e="1">✏️ עריכה</button><button class="del" data-id="' + esc(m.id) + '" data-x="1">🗑️ מחיקה</button>';
     return '<div class="item' + (late ? ' late' : '') + '"><div class="n">' + esc(m.cust) + badge + '</div><div class="a">' + shortDT(m.when) + '</div><div class="d"><span class="phone">' + esc(m.phone) + '</span>' + (m.notes ? ' · ' + esc(m.notes) : '') + '</div><div></div><div class="acts">' + acts + '</div></div>';
@@ -1519,7 +1580,7 @@ function mgrIn() {
   MP = $('mg-pass').value.trim(); if (!MP) return;
   MD = null; $('mg-err').textContent = '';
   $('mg-month').textContent = monthName(MM); $('mg-upd').textContent = 'טוען נתונים...';
-  ['kpis', 'ch-niche', 'ch-pace', 'lg-pace', 'tb-emp', 'tb-meet', 'tb-stud', 'tb-open', 'tb-dup'].forEach(i => $(i).innerHTML = '');
+  ['kpis', 'ch-niche', 'ch-pace', 'lg-pace', 'tb-emp', 'tb-meet', 'tb-nosale', 'tb-stud', 'tb-open', 'tb-dup'].forEach(i => $(i).innerHTML = '');
   $('kpis').innerHTML = '<div class="empty" style="grid-column:1/-1;font-size:18px">טוען את הנתונים, עוד כמה שניות...</div>';
   go('s-mgr');
   const pass = MP;
@@ -1616,6 +1677,10 @@ function drawMeetTable() {
   const emps = MD.staff.filter(s => ms.some(m => m.emp === s.name) || s.showMeet);
   let h = '<table><thead><tr><th>עובדת</th><th class="num">תואמו</th>' + BOOT.meet.map(x => '<th class="num">' + esc(x === BOOT.meet[0] ? 'ממתינות לעדכון' : x === BOOT.meet[3] ? 'נסגרה' : x) + '</th>').join('') + '</tr></thead><tbody>';
   emps.forEach(s => { const mm = ms.filter(m => m.emp === s.name); h += '<tr><td>' + esc(s.name) + '</td><td class="num">' + mm.length + '</td>' + BOOT.meet.map(x => '<td class="num">' + mm.filter(m => m.status === x).length + '</td>').join('') + '</tr>'; });
+  const ids = {}; MD.cards.forEach(c => ids[c.id] = 1);
+  const ns = MD.meets.filter(m => m.status === BOOT.meet[3] && !(m.saleId && ids[m.saleId])).sort((a, b) => String(b.when).localeCompare(String(a.when)));
+  $('tb-nosale').innerHTML = !ns.length ? '<div class="empty">אין. לכל העסקאות יש פרטי מכירה.</div>' : '<table><thead><tr><th>לקוחה</th><th>מועד הפגישה</th><th>תיאמה</th><th>מי סגרה</th></tr></thead><tbody>'
+    + ns.map(m => '<tr><td>' + esc(m.cust) + '</td><td>' + shortDT(m.when) + '</td><td>' + esc(m.emp) + '</td><td>' + esc(m.closer || 'עוד לא נרשם') + '</td></tr>').join('') + '</tbody></table>';
   $('tb-meet').innerHTML = emps.length ? h + '</tbody></table>' : '<div class="empty">אין פגישות בחודש הזה.</div>';
 }
 function drawStudTable() {
