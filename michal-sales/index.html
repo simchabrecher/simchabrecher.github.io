@@ -237,6 +237,27 @@ h1{font-weight:300;font-size:30px;margin:4px 0}
 .kpi .l{color:var(--muted);font-size:14px}
 .kpi .v{font-size:27px;font-weight:700;margin:2px 0}
 .kpi .c{font-size:13px;color:var(--muted)}
+.mtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.mtabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-size:16px;color:var(--ink);white-space:nowrap}
+.mtabs button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+.mtabs button:focus-visible,details.todo summary:focus-visible{outline:3px solid var(--gold-dark);outline-offset:2px}
+.mtabs .cnt{display:inline-block;background:var(--warn);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;font-weight:700;margin-right:6px}
+@media (max-width:700px){.mtabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-left:-18px;margin-right:-18px;padding-right:18px;padding-left:18px}}
+details.todo{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;padding:0 16px}
+details.todo summary{cursor:pointer;padding:14px 0;font-size:17px;font-weight:600;display:flex;gap:10px;align-items:flex-start;list-style:none}
+details.todo .tt{flex:1;line-height:1.35}
+details.todo summary::-webkit-details-marker{display:none}
+details.todo summary::after{content:'▾';color:var(--muted)}
+details.todo[open] summary::after{content:'▴'}
+details.todo .n{min-width:36px;text-align:center;border-radius:999px;padding:2px 10px;background:var(--warn);color:#fff;font-size:15px}
+details.todo.ok .n{background:var(--ok)}
+details.todo.ok summary{font-weight:400;color:var(--muted)}
+details.todo small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+details.todo .scroll{padding-bottom:12px}
+.rfil{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:10px}
+@media (max-width:700px){.rfil{grid-template-columns:1fr}}
+.rfil select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.emp-btn{background:none;border:0;padding:0;font:inherit;color:var(--gold-dark);text-decoration:underline;cursor:pointer;text-align:right}
 .up{color:var(--ok);font-weight:600}.down{color:var(--warn);font-weight:600}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
@@ -509,23 +530,56 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
     <div class="tabs"><button class="link-btn" onclick="mgrLoad()">רענון</button><a class="link-btn" id="mg-sheet" href="#" target="_blank" style="text-decoration:none">לגיליון המלא</a><button class="link-btn" onclick="mgrOut()">יציאה</button></div>
   </div>
   <div class="wrap">
+    <div class="mtabs" id="mg-tabs" role="tablist" aria-label="חלקי מסך המנהלים"></div>
+
+    <div data-mt="today">
+      <div class="mbar"><h1>סיכום יומי</h1><div class="mnav"><button onclick="shiftDay(-1)" aria-label="היום הקודם">→</button><b id="mg-day" style="min-width:170px"></b><button onclick="shiftDay(1)" aria-label="היום הבא">←</button></div></div>
+      <div class="kpis" id="d-kpis"></div>
+      <div class="card" style="margin-bottom:16px"><h2>מה כל אחת עשתה</h2><p class="cap">עסקאות לפי יום הסגירה. הצעות, פגישות ותלמידות לפי יום ההקלדה. לחיצה על שם פותחת את כל הרישומים שלה.</p><div class="scroll" id="tb-day"></div><p class="note" id="d-out" style="margin:10px 0 0"></p></div>
+      <div class="card"><h2>כל מה שנרשם ביום הזה</h2><p class="cap">לפי שעת ההקלדה</p><div class="scroll" id="tb-dayl"></div></div>
+    </div>
+
+    <div data-mt="todo" class="hide">
+      <div class="mbar"><h1>דורש טיפול</h1></div>
+      <p class="cap" style="margin-top:-8px">מכל החודשים. לחיצה על שורה פותחת את הפירוט. המערכת רק מראה, ולא משנה שום רישום במקום העובדת.</p>
+      <div id="todo-list"></div>
+      <details class="todo" id="dt-nosale"><summary><span class="n" id="cn-nosale">0</span><span class="tt">נסגרה עסקה, וחסרים פרטי המכירה<small>פגישות שסומן בהן "נסגרה עסקה" ולא נרשמה מכירה</small></span></summary><div class="scroll" id="tb-nosale"></div></details>
+      <details class="todo" id="dt-dup"><summary><span class="n" id="cn-dup">0</span><span class="tt">לקוחה שנרשמה אצל יותר מעובדת אחת<small>אותו טלפון או אותו שם מלא, בהפרש של עד 60 יום. כדאי לבדוק שזו לא אותה מכירה פעמיים</small></span></summary><div class="scroll" id="tb-dup"></div></details>
+      <div id="todo-more"></div>
+    </div>
+
+    <div data-mt="month" class="hide">
     <div class="mbar"><h1>סיכום חודשי</h1><div class="mnav"><button onclick="shiftMonth(-1)" aria-label="החודש הקודם">→</button><b id="mg-month"></b><button onclick="shiftMonth(1)" aria-label="החודש הבא">←</button></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card"><h2>מכירות לפי תחום</h2><p class="cap">עסקאות שנסגרו בחודש, סכום מלא כולל מע"מ</p><div class="chart" id="ch-niche"></div></div>
       <div class="card"><h2>קצב המכירות מול החודש הקודם</h2><p class="cap">סכום מצטבר מתחילת החודש</p><div class="legend" id="lg-pace"></div><div class="chart" id="ch-pace"></div></div>
     </div>
-    <div class="card" style="margin-bottom:16px"><h2>לפי עובדת</h2><p class="cap">מכירות שנסגרו בחודש, הצעות שניתנו בחודש, והבונוס לפי מודל התגמול של כל עובדת. הבונוס נספר בחודש שבו העסקה נסגרה והלקוחה שילמה.</p><div class="scroll" id="tb-emp"></div></div>
+    <div class="card" style="margin-bottom:16px"><h2>לפי עובדת</h2><p class="cap">מכירות שנסגרו בחודש, הצעות שניתנו בחודש, והבונוס לפי מודל התגמול של כל עובדת. הבונוס נספר בחודש שבו העסקה נסגרה והלקוחה שילמה. לחיצה על שם פותחת את כל הרישומים שלה.</p><div class="scroll" id="tb-emp"></div></div>
     <div class="grid2">
       <div class="card"><h2>פגישות שתואמו</h2><p class="cap">לפי מועד הפגישה, ופגישה בלי מועד לפי יום הרישום</p><div class="scroll" id="tb-meet"></div></div>
-      <div class="card"><h2>נסגרה עסקה, וחסרים פרטי המכירה</h2><p class="cap">פגישות מכל החודשים שסומן בהן "נסגרה עסקה" ולא נרשמה מכירה</p><div class="scroll" id="tb-nosale"></div></div>
       <div class="card"><h2>תלמידות בית הספר</h2><p class="cap">לפי קורס. הבונוס רק על תלמידות ששילמו, בחודש שבו שילמו</p><div class="scroll" id="tb-stud"></div></div>
     </div>
     <div class="card"><h2>הצעות פתוחות</h2><p class="cap">לקוחות שקיבלו הצעה ועוד לא סגרו. מועד שכבר עבר מסומן בכתום.</p><div class="scroll" id="tb-open"></div></div>
-    <div class="card" style="margin-top:16px"><h2>מחלה וחופש לפי עובדת</h2><p class="cap">לפי היום הראשון של כל דיווח. "ימים" הם ימי עבודה בלי שבת. לחופש: מה שהעובדת ביקשה, וההחלטה אצלך.</p><div class="scroll" id="tb-abs"></div></div>
+    </div>
+
+    <div data-mt="recs" class="hide">
+      <div class="mbar"><h1>חיפוש ורישומים</h1><button class="link-btn" onclick="recsCsv()">⬇️ הורדה לאקסל</button></div>
+      <div class="card">
+        <p class="cap">כל העסקאות, ההצעות, הפגישות והתלמידות במקום אחד. אפשר לחפש לקוחה לפי שם או טלפון, ולסנן.</p>
+        <div class="rfil"><input class="inp" id="rq" type="search" placeholder="🔍 שם או טלפון" autocomplete="off" aria-label="חיפוש לפי שם או טלפון"><select id="r-emp" aria-label="עובדת"></select><select id="r-per" aria-label="תקופה"></select></div>
+        <div class="mini" id="r-kind"></div>
+        <p class="note" id="r-sum" style="margin:10px 0"></p>
+        <div class="scroll" id="tb-recs"></div>
+      </div>
+    </div>
+
+    <div data-mt="staff" class="hide">
+    <div class="mbar"><h1>מחלה, חופש וצ'קליסט</h1><div class="mnav"><button onclick="shiftMonth(-1)" aria-label="החודש הקודם">→</button><b id="mg-month2"></b><button onclick="shiftMonth(1)" aria-label="החודש הבא">←</button></div></div>
+    <div class="card"><h2>מחלה וחופש לפי עובדת</h2><p class="cap">לפי היום הראשון של כל דיווח. "ימים" הם ימי עבודה בלי שבת. לחופש: מה שהעובדת ביקשה, וההחלטה אצלך.</p><div class="scroll" id="tb-abs"></div></div>
     <div class="card" style="margin-top:16px"><h2>דיווחי מחלה וחופש בחודש</h2><p class="cap">אישור מחלה נפתח רק מחשבון ה־info של המכון.</p><div class="scroll" id="tb-absl"></div></div>
     <div class="card" style="margin-top:16px"><h2>צ'קליסט סוף משמרת</h2><p class="cap">כמה משמרות כל מטפלת סימנה בחודש, וכמה פעמים סימנה "עשיתי" בכל שורה.</p><div class="scroll" id="tb-chk"></div></div>
-    <div class="card" style="margin-top:16px"><h2>לקוחה שנרשמה אצל יותר מעובדת אחת</h2><p class="cap">אותו טלפון או אותו שם מלא, אצל שתי עובדות או יותר, בהפרש של עד 60 יום. כדאי לבדוק שזו לא אותה מכירה שנרשמה פעמיים.</p><div class="scroll" id="tb-dup"></div></div>
+    </div>
   </div>
 </section>
 
@@ -561,9 +615,11 @@ function call(fn) {
   if (window.google && google.script && google.script.run) {
     return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null, args));
   }
-  return fetch(API, {method: 'POST', credentials: 'omit', body: JSON.stringify({fn: fn, args: args})})
+  // אחרי 90 שניות בלי תשובה מפסיקים לחכות. e.server = השרת ענה בשגיאה (לא תקלת חיבור).
+  const ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 90000) : 0;
+  return fetch(API, {method: 'POST', credentials: 'omit', body: JSON.stringify({fn: fn, args: args}), signal: ac ? ac.signal : undefined})
     .then(r => r.json())
-    .then(d => { if (d.error) throw new Error(d.error); return d.result; });
+    .then(d => { clearTimeout(tm); if (d.error) { const e = new Error(d.error); e.server = true; throw e; } return d.result; }, e => { clearTimeout(tm); throw e; });
 }
 function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^Error:\s*/, ''); }
 
@@ -614,9 +670,9 @@ function login() {
   call('login', who, pin).then(r => {
     if (my !== SESSION) return;
     CHECKING = false; $('pin-err').textContent = '';
-    LOADING = false; CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); SEEALL = !!r.seeAll;
+    LOADING = false; CAPS = r.caps; MILES = r.miles || []; loadQ(); DATA = withPending(r.data); SEEALL = !!r.seeAll;
     if ($('remember').checked) remember(r); else forget();
-    enterApp();
+    enterApp(); runQ();
   }).catch(e => {
     if (my !== SESSION) return;
     CHECKING = false; LOADING = false;
@@ -636,17 +692,19 @@ function autoLogin() {
   let m = null; try { m = JSON.parse(localStorage.getItem('salesMe') || 'null'); } catch (e) {}
   if (!m || !m.name || !m.pin || !m.r || Date.now() - m.t > REM_DAYS * 864e5) { forget(); return false; }
   ME = m.name; PIN = m.pin; CAPS = m.r.caps || ROLE_CAPS['מטפלת']; MILES = m.r.miles || []; SEEALL = !!m.r.seeAll;
-  DATA = withPending(m.r.data || {}); LOADING = false; Q.length = 0;
+  loadQ(); DATA = withPending(m.r.data || {}); LOADING = false;
   const my = ++SESSION; enterApp();
   call('login', m.name, m.pin).then(r => {
     if (my !== SESSION) return;
     CAPS = r.caps; MILES = r.miles || []; DATA = withPending(r.data); remember(r);
     if (SEEALL !== !!r.seeAll) { SEEALL = !!r.seeAll; drawTabs(); showTab('t-cards'); }
-    enterApp(true);
+    enterApp(true); runQ();
   }).catch(e => {
     if (my !== SESSION) return;
     const msg = errMsg(e);
+    if (!/קוד|נחסמה|נסה שוב|נסי שוב/.test(msg)) runQ();
     if (/קוד|נחסמה|נסה שוב|נסי שוב/.test(msg)) {
+      clearTimeout(QWAIT); Q.length = 0; failBar();
       forget(); SESSION++; DATA = {cards:[],meets:[],studs:[]}; PIN = ''; drawPin();
       $('pin-hello').textContent = 'שלום, ' + ME.split(' ')[0]; $('pin-err').style.color = ''; $('pin-err').textContent = 'צריך להקיש שוב את הקוד'; go('s-pin');
     }
@@ -654,8 +712,8 @@ function autoLogin() {
   return true;
 }
 function logout() {
-  if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. לצאת בכל זאת? מה שלא נשמר יאבד.')) return;
-  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); MTALERT = ''; SLALERT = ''; HOLD = false; clearInterval(QT); Q.length = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
+  if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. היא שמורה במכשיר הזה, ותישלח בכניסה הבאה שלך מכאן. לצאת בכל זאת?')) return;
+  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); MTALERT = ''; SLALERT = ''; HOLD = false; FLALERT = ''; clearInterval(QT); clearTimeout(QWAIT); Q.length = 0; QTRY = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
 }
 
 /* ---------- שמירה ברקע ---------- */
@@ -672,22 +730,40 @@ function withPending(d) {
   });
   return d;
 }
+// רישום חדש מקבל מזהה כבר בדף. כך שליחה חוזרת של אותה שמירה לא יוצרת רישום כפול בשרת.
+const QFN = {saveCard: 'C', saveMeeting: 'M', saveStudent: 'S'};
+const newNid = p => p + Date.now().toString(36) + (Math.random().toString(36).slice(2, 8) + '000000').slice(0, 6);
+// התור נשמר גם במכשיר. אם הדף נסגר או האינטרנט נפל לפני שהשמירה הגיעה לשרת, היא נשלחת בכניסה הבאה.
+function saveQ() { if (!ME) return; try { if (Q.length) localStorage.setItem('salesQ:' + ME, JSON.stringify(Q)); else localStorage.removeItem('salesQ:' + ME); } catch (e) {} }
+function loadQ() {
+  Q.length = 0; QTRY = 0; clearTimeout(QWAIT);
+  try { const a = JSON.parse(localStorage.getItem('salesQ:' + ME) || '[]'); if (Array.isArray(a)) a.forEach(j => { if (j && j.fn && j.obj && j.view && j.list) Q.push(j); }); } catch (e) {}
+}
+let QTRY = 0, QWAIT = null;
 function enqueue(fn, list, obj, view, del) {
-  Q.push({fn: fn, list: list, obj: obj, view: view, del: !!del});
+  if (!del && !obj.id && !obj.nid && QFN[fn]) obj.nid = newNid(QFN[fn]);
+  Q.push({fn: fn, list: list, obj: obj, view: view, del: !!del}); saveQ();
   DATA = withPending(DATA); drawAll(); runQ();
 }
 function runQ() {
-  if (QRUN || !Q.length) return;
-  QRUN = true; const my = SESSION, j = Q[0];
+  if (QRUN || !Q.length || !ME) return;
+  clearTimeout(QWAIT); QRUN = true; const my = SESSION, j = Q[0];
+  const done = d => { QTRY = 0; Q.shift(); saveQ(); if (d) { rememberData(d); DATA = withPending(d); } failBar(); drawAll(); runQ(); };
   call(j.fn, ME, PIN, j.obj).then(d => {
     QRUN = false; if (my !== SESSION) return;
-    Q.shift(); rememberData(d); DATA = withPending(d); failBar(); drawAll(); runQ();
+    done(d);
   }).catch(e => {
     QRUN = false; if (my !== SESSION) return;
-    failBar((j.del ? 'המחיקה של ' : 'השמירה של ') + (j.view.cust || j.view.name || '') + ' לא הצליחה (' + errMsg(e) + '). הנתונים לא נמחקו.');
+    const srv = !!(e && e.server), msg = errMsg(e), what = (j.del ? 'המחיקה של ' : 'השמירה של ') + (j.view.cust || j.view.name || '');
+    // מחיקה שנשלחה פעמיים: הרישום כבר נמחק בפעם הראשונה.
+    if (srv && j.del && /לא נמצא/.test(msg)) { done(null); return; }
+    // תקלת חיבור: שלושה ניסיונות לבד, ורק אחר כך מבקשים מהעובדת.
+    if (!srv && QTRY < 3) { QTRY++; failBar(what + ' מחכה לחיבור. הרישום שמור במכשיר, מנסים שוב...', 'wait'); QWAIT = setTimeout(runQ, [4000, 10000, 20000][QTRY - 1]); return; }
+    failBar(what + ' לא הצליחה (' + (srv ? msg : 'אין חיבור לאינטרנט') + '). הרישום שמור במכשיר ולא נמחק.', srv && !/קוד|נחסמה|ניסיונות/.test(msg) ? 'drop' : '');
   });
 }
-function failBar(msg) {
+window.addEventListener('online', () => { if (Q.length && !QRUN) { QTRY = 0; runQ(); } });
+function failBar(msg, mode) {
   let b = $('failbar');
   if (!b) {
     b = document.createElement('div'); b.id = 'failbar';
@@ -695,8 +771,16 @@ function failBar(msg) {
     document.body.appendChild(b);
   }
   if (!msg) { b.style.display = 'none'; return; }
-  b.innerHTML = '<span>' + esc(msg) + '</span><button style="background:#fff;color:#B3261E;border:0;border-radius:8px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer">לנסות שוב</button>';
-  b.querySelector('button').onclick = () => { failBar(); runQ(); };
+  const bs = 'border:0;border-radius:8px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer;';
+  b.style.background = mode === 'wait' ? '#8A6A12' : '#B3261E';
+  b.innerHTML = '<span>' + esc(msg) + '</span><button data-a="again" style="' + bs + 'background:#fff;color:#B3261E">לנסות עכשיו</button>'
+    + (mode === 'drop' ? '<button data-a="drop" style="' + bs + 'background:transparent;color:#fff;text-decoration:underline;font-weight:400">לוותר על הרישום הזה</button>' : '');
+  b.querySelector('[data-a=again]').onclick = () => { failBar(); QTRY = 0; runQ(); };
+  const dr = b.querySelector('[data-a=drop]');
+  // ויתור: רק אחרי שהשרת עצמו דחה את הרישום, ורק אחרי שאלה. הרשימה נטענת מחדש מהשרת.
+  if (dr) dr.onclick = () => { const j = Q[0]; if (!j || !confirm('לוותר על ' + (j.del ? 'המחיקה' : 'הרישום') + ' של ' + (j.view.cust || j.view.name || '') + '? ' + (j.del ? '' : 'מה שהקלדת בו לא יישמר.'))) return;
+    Q.shift(); saveQ(); QTRY = 0; failBar(); const my = SESSION;
+    call('myData', ME, PIN).then(d => { if (my !== SESSION) return; rememberData(d); DATA = withPending(d); drawAll(); runQ(); }).catch(() => runQ()); };
   b.style.display = 'flex';
 }
 window.addEventListener('beforeunload', e => { if (Q.length) { e.preventDefault(); e.returnValue = ''; } });
@@ -813,10 +897,33 @@ document.addEventListener('click', e => { const b = e.target.closest('#sale-todo
 let SLALERT = '', HOLD = false; // HOLD: באמצע רישום מכירה מתוך התזכורת, לא מקפיצים תזכורת נוספת
 function saleAlert() {
   const n = (DATA.sale || []).length;
-  if (!n || HOLD || LOADING || isDemo() || SLALERT === ME || document.querySelector('.ckalert')) return;
+  if (HOLD || LOADING || isDemo() || document.querySelector('.ckalert')) return;
+  if (!n || SLALERT === ME) { followAlert(); return; }
   SLALERT = ME;
   askBox('💰', 'חסרים פרטי המכירה', (n === 1 ? 'יש פגישה אחת שנסגרה בה עסקה' : 'יש ' + n + ' פגישות שנסגרה בהן עסקה') + ', אבל המכירה עוד לא נרשמה.', [['go', 'להשלים עכשיו', 'save'], ['later', 'אחר כך', 'cancel']], a => {
-    if (a === 'go') { showTab('t-cards'); $('sale-todo').scrollIntoView({behavior: 'smooth', block: 'start'}); } });
+    if (a === 'go') { showTab('t-cards'); $('sale-todo').scrollIntoView({behavior: 'smooth', block: 'start'}); } else followAlert(); });
+}
+// תזכורת אחת בכל כניסה: לקוחות שסוכם לחזור אליהן והיום הגיע (או עבר).
+let FLALERT = '';
+function followAlert() {
+  if (HOLD || LOADING || isDemo() || FLALERT === ME || document.querySelector('.ckalert')) return;
+  const t = todayStr(), due = (DATA.cards || []).filter(c => c.stage === STG.open && !c._pending && !paidOpen(c) && c.follow && c.follow.slice(0, 10) <= t).sort((a, b) => String(a.follow).localeCompare(String(b.follow)));
+  if (!due.length) return;
+  FLALERT = ME;
+  askBox('📞', 'לחזור ללקוחות', (due.length === 1 ? 'יש לקוחה אחת שסיכמת לחזור אליה:' : 'יש ' + due.length + ' לקוחות שסיכמת לחזור אליהן:') + '<br>'
+    + due.slice(0, 5).map(c => '<b>' + esc(c.cust) + '</b> · ' + money(c.amount) + ' · ' + shortD(c.follow)).join('<br>') + (due.length > 5 ? '<br>ועוד ' + (due.length - 5) : '')
+    + '<br><small>אחרי שדיברת איתה: לעדכן אם סגרה, לא מעוניינת, או מועד חדש.</small>', [['go', 'להראות לי את הרשימה', 'save'], ['later', 'אחר כך', 'cancel']], a => {
+    if (a === 'go') { showTab('t-cards'); CF = 'late'; drawCards(); setTimeout(() => $('c-list').scrollIntoView({behavior: 'smooth', block: 'center'}), 60); } });
+}
+// אותה עובדת, אותה לקוחה, אותו תחום ואותו סכום ביומיים האחרונים: כנראה אותו רישום פעמיים.
+function twinCard(c) {
+  const nm = x => String(x || '').replace(/\s+/g, ' ').trim(), lim = localISO(new Date(Date.now() - 2 * 864e5));
+  return (DATA.cards || []).find(x => (!c.id || x.id !== c.id) && x.niche === c.niche && Number(x.amount) === Number(c.amount) && String(x.created || '') >= lim
+    && ((normPh(c.phone) && normPh(x.phone) === normPh(c.phone)) || nm(x.cust) === nm(c.cust)));
+}
+function twinAsk(c, go) {
+  const x = c.id ? null : twinCard(c); if (!x || isDemo()) { go(); return; }
+  askBox('👯', 'אולי זה אותו רישום?', 'כבר רשמת את <b>' + esc(x.cust) + '</b> ב־' + shortD(x.created) + ': ' + esc(x.niche) + ', ' + money(x.amount) + (x.stage === STG.open ? ' (הצעה)' : '') + '.<br>לרשום שוב?', [['yes', 'כן, זה רישום נוסף', 'save'], ['no', 'לא, לא לרשום', 'cancel']], a => { if (a === 'yes') go(); });
 }
 
 function chips(el, arr, key, label) {
@@ -889,7 +996,7 @@ function cardDupAsk(phone, id, go) {
   setTimeout(() => done(null), 6000);
   call('cardDup', ME, PIN, phone, id || '').then(done, () => done(null));
 }
-function saveCard(ok, dok) {
+function saveCard(ok, dok, tok) {
   TRIED = true; if (missCard().length) return;
   if (!ok && F.stage === STG.open && F.paid === 'כן') { askBox('💳', 'סימנת שהיא שילמה', 'אם היא שילמה, היא כבר סגרה.<br>לסמן "סגרה"?', [['yes', 'כן, היא סגרה', 'save'], ['no', 'לא, להשאיר הצעה', 'cancel']], a => {
     if (a === 'yes') { F.stage = STG.closed; renderCard(); if (missCard().length) { $('f-miss').scrollIntoView({behavior: 'smooth', block: 'center'}); return; } }
@@ -901,7 +1008,8 @@ function saveCard(ok, dok) {
   };
   if (c.stage === STG.closed && c.paid === 'כן' && !c.paidAmt) c.paidAmt = c.amount;
   const old = c.id ? (DATA.cards.find(x => x.id === c.id) || {}) : {};
-  if (!dok && normPh(c.phone) && normPh(c.phone) !== normPh(old.phone)) { cardDupAsk(c.phone, c.id, () => saveCard(true, true)); return; }
+  if (!dok && normPh(c.phone) && normPh(c.phone) !== normPh(old.phone)) { cardDupAsk(c.phone, c.id, () => saveCard(true, true, tok)); return; }
+  if (!tok && !c.id && twinCard(c)) { twinAsk(c, () => saveCard(true, true, true)); return; }
   const nowS = localISO(new Date());
   const view = Object.assign({}, old, c, {
     closeDate: c.stage === STG.closed ? (old.closeDate || c.closeDate || todayStr()) : (old.closeDate || ''),
@@ -1172,9 +1280,10 @@ function wizWho() {
 }
 function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; } W.amount = a; wizNext(); }
 function wizFollow() { const v = $('w-follow').value; if (!v) { $('w-miss').textContent = 'בחרי מתי לחזור אליה'; return; } W.follow = openDay(v); wizSave(); if (v !== openDay(v)) toast('בשישי ובשבת המכון סגור. החזרה עברה ליום ראשון'); }
-function wizSave() {
+function wizSave(tok) {
   if ($('w-notes')) W.notes = $('w-notes').value.trim();
   if ($('w-cdate') && $('w-cdate').value) W.cdate = $('w-cdate').value;
+  if (tok !== true && !W.meetId && twinCard({id: '', niche: W.niche, amount: W.amount, phone: W.phone || '', cust: W.cust})) { twinAsk({id: '', niche: W.niche, amount: W.amount, phone: W.phone || '', cust: W.cust}, () => wizSave(true)); return; }
   const open = W.stage === STG.open;
   const c = {id: '', stage: W.stage, niche: W.niche, cust: W.cust, phone: W.phone || '', what: W.what || '', amount: W.amount,
     started: open ? 'לא' : (W.started || 'לא'), paid: open ? 'לא' : (W.paid || 'לא'), pay: open ? '' : (W.pay || ''),
@@ -1353,11 +1462,15 @@ function drawSStage() { $('s-stage').innerHTML = SSTG().map((v, i) => '<button t
 $('s-stage').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { SF.stage = b.dataset.v; drawSStage(); } });
 function drawCourse() { $('s-course').innerHTML = BOOT.courses.map(v => '<button type="button" class="chip' + (SF.course === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join(''); }
 $('s-course').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { SF.course = b.dataset.v; drawCourse(); } });
-function saveStud() {
+function saveStud(ok) {
   const x = {name: $('s-name').value.trim(), phone: $('s-phone').value.trim(), course: SF.course, stage: SF.stage, date: $('s-date').value, notes: $('s-notes').value.trim()};
   const miss = []; if (!x.name) miss.push('שם התלמידה'); if (!x.course) miss.push('קורס'); if (!x.stage) miss.push('השלב'); if (x.stage === SSTG()[0] && !x.phone) miss.push('טלפון (בהצעת מחיר, כדי לחזור אליה)'); else if (phoneBad(x.phone)) miss.push('טלפון תקין (נייד 10 ספרות, נייח 9)');
   if (miss.length) { $('s-miss').textContent = 'חסר: ' + miss.join(', '); return; }
   if (SEDIT) x.id = SEDIT.id;
+  // תלמידה כפולה: אותו טלפון או אותו שם, ברישום אחר שלה.
+  const nm = v => String(v || '').replace(/\s+/g, ' ').trim();
+  const tw = ok === true || isDemo() ? null : (DATA.studs || []).find(y => y.id !== x.id && ((normPh(x.phone) && normPh(y.phone) === normPh(x.phone)) || nm(y.name) === nm(x.name)));
+  if (tw) { askBox('👯', 'התלמידה כבר רשומה?', 'כבר רשומה אצלך <b>' + esc(tw.name) + '</b>' + (tw.phone ? ' עם הטלפון ' + esc(tw.phone) : '') + ': ' + esc(tw.course) + ', ' + esc(tw.stage || SSTG()[1]) + '.<br>אם היא שילמה, עדיף ללחוץ "שילמה" ברישום הקיים.<br>לרשום בכל זאת?', [['yes', 'כן, לרשום בכל זאת', 'save'], ['no', 'לא, לא לרשום', 'cancel']], a => { if (a === 'yes') saveStud(true); }); return; }
   toast(SEDIT ? 'הרישום עודכן ✓' : 'התלמידה נשמרה ✓'); resetStud();
   enqueue('saveStudent', 'studs', x, Object.assign({}, x, {id: x.id || '', created: x.date || localISO(new Date())}));
 }
@@ -1559,7 +1672,8 @@ $('ab-save').addEventListener('click', () => {
   if (AB.id && !AB.file) miss.push('האישור');
   if (AB.from && !AB.id && !(AB.sel || []).length) miss.push(rangeWork(AB.from, AB.to).length ? 'לסמן באילו ימים היית אמורה לעבוד' : 'ימי עבודה (בשישי ושבת המכון סגור)');
   if (miss.length) { $('ab-miss').textContent = 'חסר: ' + miss.join(', '); return; }
-  const o = {id: AB.id || '', kind: AB.kind, from: AB.from, to: AB.to, days: AB.id ? undefined : (AB.sel || []), reason: AB.reason || '', pay: AB.pay || '', notes: $('ab-notes').value.trim(), file: AB.file ? {type: AB.file.type, b64: AB.file.b64, more: AB.file.more || []} : null};
+  if (!AB.id && !AB.nid) AB.nid = newNid('A');
+  const o = {id: AB.id || '', nid: AB.id ? undefined : AB.nid, kind: AB.kind, from: AB.from, to: AB.to, days: AB.id ? undefined : (AB.sel || []), reason: AB.reason || '', pay: AB.pay || '', notes: $('ab-notes').value.trim(), file: AB.file ? {type: AB.file.type, b64: AB.file.b64, more: AB.file.more || []} : null};
   ABSAVING = true; drawAbs(); const my = SESSION;
   call('saveAbsence', ME, PIN, o).then(d => {
     ABSAVING = false; if (my !== SESSION) return; rememberData(d); DATA = withPending(d); abReset(); drawAll();
@@ -1575,13 +1689,14 @@ $('ab-list').addEventListener('click', e => {
   }
 });
 
-let MP = '', MD = null, MM = curMonth();
+let MP = '', MD = null, MM = curMonth(), MT = 'today', MDAY = '', RK = 'all';
 function mgrIn() {
   MP = $('mg-pass').value.trim(); if (!MP) return;
   MD = null; $('mg-err').textContent = '';
   $('mg-month').textContent = monthName(MM); $('mg-upd').textContent = 'טוען נתונים...';
-  ['kpis', 'ch-niche', 'ch-pace', 'lg-pace', 'tb-emp', 'tb-meet', 'tb-nosale', 'tb-stud', 'tb-open', 'tb-dup'].forEach(i => $(i).innerHTML = '');
-  $('kpis').innerHTML = '<div class="empty" style="grid-column:1/-1;font-size:18px">טוען את הנתונים, עוד כמה שניות...</div>';
+  ['kpis', 'd-kpis', 'ch-niche', 'ch-pace', 'lg-pace', 'tb-emp', 'tb-meet', 'tb-nosale', 'tb-stud', 'tb-open', 'tb-dup', 'tb-day', 'tb-dayl', 'd-out', 'todo-list', 'todo-more', 'tb-recs', 'r-sum'].forEach(i => $(i).innerHTML = '');
+  MT = 'today'; MDAY = ''; RK = 'all'; $('rq').value = ''; mgrTabs(0);
+  $('d-kpis').innerHTML = '<div class="empty" style="grid-column:1/-1;font-size:18px">טוען את הנתונים, עוד כמה שניות...</div>';
   go('s-mgr');
   const pass = MP;
   call('mgr', pass).then(d => { if (MP !== pass) return; MD = d; drawDash(); })
@@ -1599,7 +1714,7 @@ const sum = (a, f) => a.reduce((s, x) => s + (Number(f(x)) || 0), 0);
 function bonusFor(s, ym) { return (s.bonus && s.bonus[ym]) || {total: 0, text: s.noBonus ? 'ללא בונוס' : ''}; }
 function drawDash() {
   if (!MD) return;
-  $('mg-month').textContent = monthName(MM);
+  $('mg-month').textContent = monthName(MM); $('mg-month2').textContent = monthName(MM);
   $('mg-upd').textContent = 'נתונים נכון ל־' + shortDT(MD.now);
   $('mg-sheet').href = MD.sheetUrl;
   const pm = prevM(MM), today = todayStr(), isCur = MM === curMonth();
@@ -1621,7 +1736,7 @@ function drawDash() {
     ['לחזור אליהן', late.length, 'לקוחות שמועד החזרה שלהן עבר']
   ];
   $('kpis').innerHTML = k.map(x => '<div class="kpi"><div class="l">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="c">' + x[2] + '</div></div>').join('');
-  drawNiche(cur); drawPace(cur, prev); drawEmpTable(cur); drawMeetTable(); drawStudTable(); drawOpen(open); drawDups(); drawAbsTables(); drawChkTable(); labelTables();
+  drawNiche(cur); drawPace(cur, prev); drawEmpTable(cur); drawMeetTable(); drawStudTable(); drawOpen(open); drawDups(); drawAbsTables(); drawChkTable(); drawDay(); drawTodo(); recsInit(); drawRecs(); labelTables();
 }
 function tipAt(box, html, x, y) { let t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); } t.innerHTML = html; t.style.opacity = 1; const w = box.clientWidth; t.style.left = Math.min(Math.max(x - t.offsetWidth / 2, 0), w - t.offsetWidth) + 'px'; t.style.top = (y - t.offsetHeight - 10) + 'px'; }
 function tipOff(box) { const t = box.querySelector('.tip'); if (t) t.style.opacity = 0; }
@@ -1668,7 +1783,7 @@ function drawEmpTable(cur) {
     return {s: s, n: mine.length, v: sum(mine, c => c.amount), p: sum(mine, c => c.paid === 'כן' ? c.paidAmt : 0), o: gave.length, oc: gave.filter(c => c.stage === STG.closed).length, b: b};
   });
   let h = '<table><thead><tr><th>עובדת</th><th class="num">עסקאות</th><th class="num">סכום</th><th class="num">שולם</th><th class="num">הצעות שנסגרו</th><th class="num">בונוס</th><th>איך חושב</th></tr></thead><tbody>';
-  rows.forEach(r => { h += '<tr><td>' + esc(r.s.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + money(r.v) + '</td><td class="num">' + money(r.p) + '</td><td class="num">' + (r.o ? r.oc + ' מתוך ' + r.o : '–') + '</td><td class="num"><b>' + (r.s.noBonus ? '–' : money(r.b.total)) + '</b></td><td class="note">' + esc(r.b.text) + '</td></tr>'; });
+  rows.forEach(r => { h += '<tr><td>' + empBtn(r.s.name) + '</td><td class="num">' + r.n + '</td><td class="num">' + money(r.v) + '</td><td class="num">' + money(r.p) + '</td><td class="num">' + (r.o ? r.oc + ' מתוך ' + r.o : '–') + '</td><td class="num"><b>' + (r.s.noBonus ? '–' : money(r.b.total)) + '</b></td><td class="note">' + esc(r.b.text) + '</td></tr>'; });
   h += '<tr class="total"><td>סך הכול</td><td class="num">' + sum(rows, r => r.n) + '</td><td class="num">' + money(sum(rows, r => r.v)) + '</td><td class="num">' + money(sum(rows, r => r.p)) + '</td><td class="num"></td><td class="num">' + money(sum(rows, r => r.b.total)) + '</td><td></td></tr>';
   $('tb-emp').innerHTML = h + '</tbody></table>';
 }
@@ -1679,6 +1794,7 @@ function drawMeetTable() {
   emps.forEach(s => { const mm = ms.filter(m => m.emp === s.name); h += '<tr><td>' + esc(s.name) + '</td><td class="num">' + mm.length + '</td>' + BOOT.meet.map(x => '<td class="num">' + mm.filter(m => m.status === x).length + '</td>').join('') + '</tr>'; });
   const ids = {}; MD.cards.forEach(c => ids[c.id] = 1);
   const ns = MD.meets.filter(m => m.status === BOOT.meet[3] && !(m.saleId && ids[m.saleId])).sort((a, b) => String(b.when).localeCompare(String(a.when)));
+  $('cn-nosale').textContent = ns.length; $('dt-nosale').classList.toggle('ok', !ns.length);
   $('tb-nosale').innerHTML = !ns.length ? '<div class="empty">אין. לכל העסקאות יש פרטי מכירה.</div>' : '<table><thead><tr><th>לקוחה</th><th>מועד הפגישה</th><th>תיאמה</th><th>מי סגרה</th></tr></thead><tbody>'
     + ns.map(m => '<tr><td>' + esc(m.cust) + '</td><td>' + shortDT(m.when) + '</td><td>' + esc(m.emp) + '</td><td>' + esc(m.closer || 'עוד לא נרשם') + '</td></tr>').join('') + '</tbody></table>';
   $('tb-meet').innerHTML = emps.length ? h + '</tbody></table>' : '<div class="empty">אין פגישות בחודש הזה.</div>';
@@ -1758,6 +1874,7 @@ function labelTables() {
 }
 function drawDups() {
   const groups = findDups(MD.cards);
+  $('cn-dup').textContent = groups.length; $('dt-dup').classList.toggle('ok', !groups.length);
   if (!groups.length) { $('tb-dup').innerHTML = '<div class="empty">לא נמצאו לקוחות שנרשמו אצל יותר מעובדת אחת.</div>'; return; }
   const st = c => c.stage === STG.closed ? 'סגרה' : c.stage === STG.open ? 'הצעה' : 'לא מעוניינת';
   let h = '<table><thead><tr><th>לקוחה</th><th>טלפון</th><th>עובדת</th><th>נרשמה ב־</th><th>תחום</th><th class="num">סכום</th><th>מצב</th></tr></thead><tbody>';
@@ -1766,6 +1883,141 @@ function drawDups() {
   }));
   if (groups.length > 40) h += '<tr><td colspan="7" class="note">ועוד ' + (groups.length - 40) + ' מקרים. הרשימה המלאה בגיליון.</td></tr>';
   $('tb-dup').innerHTML = h + '</tbody></table>';
+}
+
+/* ---------- מסך המנהלים: לשוניות, סיכום יומי, דורש טיפול, חיפוש ---------- */
+const empBtn = n => '<button type="button" class="emp-btn" data-emp="' + esc(n) + '">' + esc(n) + '</button>';
+function mgrTabs(todo) {
+  const T = [['today', 'היום'], ['todo', 'דורש טיפול'], ['month', 'החודש'], ['recs', 'חיפוש ורישומים'], ['staff', "מחלה, חופש וצ'קליסט"]];
+  $('mg-tabs').innerHTML = T.map(t => '<button type="button" role="tab" aria-selected="' + (MT === t[0]) + '" data-t="' + t[0] + '"' + (MT === t[0] ? ' class="on"' : '') + '>' + t[1] + (t[0] === 'todo' && todo ? '<span class="cnt">' + todo + '</span>' : '') + '</button>').join('');
+  document.querySelectorAll('#s-mgr [data-mt]').forEach(e => e.classList.toggle('hide', e.dataset.mt !== MT));
+}
+let TODO_N = 0;
+function mgrTab(t) { MT = t; mgrTabs(TODO_N); window.scrollTo(0, 0); }
+$('mg-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) mgrTab(b.dataset.t); });
+$('s-mgr').addEventListener('click', e => { const b = e.target.closest('.emp-btn'); if (!b) return; $('r-emp').value = b.dataset.emp; $('r-per').value = MT === 'month' ? MM : ''; if ($('r-per').selectedIndex < 0) $('r-per').value = ''; $('rq').value = ''; RK = 'all'; drawRecs(); labelTables(); mgrTab('recs'); });
+const dayOf = v => String(v || '').slice(0, 10);
+const isWeekend = iso => { const d = new Date(iso + 'T12:00').getDay(); return d === 5 || d === 6; };
+// שישי ושבת מדלגים, אלא אם נרשם בהם משהו.
+function skipDay(iso) { return isWeekend(iso) && !MD.cards.some(c => dayOf(c.created) === iso || dayOf(c.closeDate) === iso) && !MD.meets.some(m => dayOf(m.created) === iso) && !MD.studs.some(x => dayOf(x.created) === iso); }
+function shiftDay(n) {
+  const t = todayStr(); let d = new Date((MDAY || t) + 'T12:00');
+  do { d.setDate(d.getDate() + n); } while (skipDay(localISO(d).slice(0, 10)) && localISO(d).slice(0, 10) < t);
+  const v = localISO(d).slice(0, 10); if (v > t || skipDay(v)) return; MDAY = v; drawDay(); labelTables();
+}
+// כל הרישומים ברשימה אחת: עסקאות, הצעות, פגישות ותלמידות.
+function allRecs() {
+  const G = SSTG(), out = [];
+  MD.cards.forEach(c => { const cl = c.stage === STG.closed;
+    out.push({k: cl ? 'deal' : c.stage === STG.open ? 'open' : 'lost', kind: cl ? 'עסקה' : c.stage === STG.open ? 'הצעה פתוחה' : 'לא מעוניינת', date: cl ? (c.closeDate || c.created) : c.created, made: c.created, emp: c.emp, cust: c.cust, phone: c.phone,
+      what: c.niche + (c.what ? ' · ' + c.what : ''), amount: Number(c.amount) || 0, more: cl ? (c.paid === 'כן' ? 'שולם' + (c.pay ? ' · ' + c.pay : '') : 'עוד לא שולם') + ' · ' + (c.nc === BOOT.nc[0] ? 'חדשה' : 'חוזרת') : c.stage === STG.open ? (c.follow ? 'לחזור ב־' + shortDT(c.follow) : '') : ''}); });
+  MD.meets.forEach(m => out.push({k: 'meet', kind: 'פגישה', date: m.when || m.created, made: m.created, emp: m.emp, cust: m.cust, phone: m.phone, what: m.status + (m.closer && m.closer !== m.emp ? ' · סגרה: ' + m.closer : ''), amount: '', more: m.notes || ''}));
+  MD.studs.forEach(x => out.push({k: 'stud', kind: 'תלמידה', date: x.created, made: x.created, emp: x.emp, cust: x.name, phone: x.phone, what: x.course + ' · ' + (x.stage || G[1]), amount: '', more: x.notes || ''}));
+  return out;
+}
+function drawDay() {
+  const t = todayStr();
+  if (!MDAY) { const d = new Date(t + 'T12:00'); while (skipDay(localISO(d).slice(0, 10))) d.setDate(d.getDate() - 1); MDAY = localISO(d).slice(0, 10); }
+  const D = MDAY, isT = D === t;
+  $('mg-day').textContent = (isT ? 'היום, ' : '') + dayName(D);
+  const deals = MD.cards.filter(c => c.stage === STG.closed && dayOf(c.closeDate) === D);
+  const offers = MD.cards.filter(c => c.stage !== STG.closed && dayOf(c.created) === D);
+  const meets = MD.meets.filter(m => dayOf(m.created) === D);
+  const upd = MD.meets.filter(m => m.status !== BOOT.meet[0] && dayOf(m.updated) === D && dayOf(m.created) !== D);
+  const studs = MD.studs.filter(x => dayOf(x.created) === D || dayOf(x.payDate) === D);
+  const chk = (MD.chk || []).filter(c => dayOf(c.date) === D);
+  $('d-kpis').innerHTML = [['עסקאות שנסגרו', deals.length, money(sum(deals, c => c.amount))], ['הצעות חדשות', offers.length, money(sum(offers, c => c.amount)) + ' בהצעות'], ['פגישות שתואמו', meets.length, upd.length ? 'ועוד ' + upd.length + ' שעודכן מה קרה בהן' : 'שהוקלדו ביום הזה'], ['תלמידות', studs.length, 'נרשמו או שילמו'], ["צ'קליסטים", chk.length, 'מולאו על היום הזה']]
+    .map(x => '<div class="kpi"><div class="l">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="c">' + x[2] + '</div></div>').join('');
+  let h = '<table><thead><tr><th>עובדת</th><th class="num">עסקאות</th><th class="num">סכום</th><th class="num">הצעות חדשות</th><th class="num">פגישות חדשות</th><th class="num">פגישות שעודכנו</th><th class="num">תלמידות</th><th class="num">צ\'קליסט</th><th class="num">כניסה אחרונה</th></tr></thead><tbody>';
+  const idle = []; let shown = 0;
+  MD.staff.forEach(s => { const f = a => a.filter(x => x.emp === s.name), d = f(deals), o = f(offers), m = f(meets), u = f(upd), st = f(studs), ck = f(chk).length;
+    const any = d.length + o.length + m.length + u.length + st.length + ck, in1 = dayOf(s.seen) === D;
+    if (isT && !in1 && !any && s.role !== 'מנהלת' && s.role !== 'הדגמה') idle.push(s.name);
+    if (!any && !in1) return;
+    shown++;
+    h += '<tr><td>' + empBtn(s.name) + '</td><td class="num">' + (d.length || '–') + '</td><td class="num">' + (d.length ? money(sum(d, c => c.amount)) : '–') + '</td><td class="num">' + (o.length ? o.length + ' (' + money(sum(o, c => c.amount)) + ')' : '–') + '</td><td class="num">' + (m.length || '–') + '</td><td class="num">' + (u.length || '–') + '</td><td class="num">' + (st.length || '–') + '</td><td class="num">'
+      + (s.chk === false ? 'לא צריכה' : ck ? '✓' : (d.length + o.length ? '<span class="down">' + (isT ? 'עוד לא מילאה' : 'לא מילאה') + '</span>' : '–')) + '</td><td class="num">' + (s.seen ? shortDT(s.seen) : '–') + '</td></tr>'; });
+  h += '<tr class="total"><td>סך הכול</td><td class="num">' + deals.length + '</td><td class="num">' + money(sum(deals, c => c.amount)) + '</td><td class="num">' + offers.length + '</td><td class="num">' + meets.length + '</td><td class="num">' + upd.length + '</td><td class="num">' + studs.length + '</td><td class="num">' + chk.length + '</td><td class="num"></td></tr>';
+  $('tb-day').innerHTML = shown ? h + '</tbody></table>' : '<div class="empty">לא נרשם כלום ביום הזה.</div>';
+  $('d-out').innerHTML = isT && idle.length ? '<b>לא נכנסו היום:</b> ' + idle.map(esc).join(', ') : '';
+  const L = allRecs().filter(r => dayOf(r.made) === D || (r.k === 'deal' && dayOf(r.date) === D)).sort((a, b) => String(a.made).localeCompare(String(b.made)));
+  $('tb-dayl').innerHTML = !L.length ? '<div class="empty">אין רישומים ביום הזה.</div>' : '<table><thead><tr><th>לקוחה</th><th>שעה</th><th>עובדת</th><th>סוג</th><th>פרטים</th><th class="num">סכום</th></tr></thead><tbody>'
+    + L.map(r => '<tr><td>' + esc(r.cust) + '</td><td>' + (dayOf(r.made) === D ? esc(String(r.made).slice(11, 16)) : 'הוקלד ב־' + shortD(r.made)) + '</td><td>' + esc(r.emp) + '</td><td>' + recBadge(r) + '</td><td class="note">' + esc(r.what) + '</td><td class="num">' + (r.amount === '' ? '' : money(r.amount)) + '</td></tr>').join('') + '</tbody></table>';
+}
+const recBadge = r => '<span class="badge' + (r.k === 'deal' ? ' b-ok' : r.k === 'open' ? ' b-open' : '') + '" style="margin:0">' + esc(r.kind) + '</span>';
+function todoSec(title, hint, heads, rows) {
+  const n = rows.length;
+  return '<details class="todo' + (n ? '' : ' ok') + '"><summary><span class="n">' + n + '</span><span class="tt">' + title + (hint ? '<small>' + hint + '</small>' : '') + '</span></summary>' + (n ? '<div class="scroll"><table><thead><tr>' + heads.map(x => '<th' + (x[1] ? ' class="num"' : '') + '>' + x[0] + '</th>').join('') + '</tr></thead><tbody>'
+    + rows.slice(0, 80).map(r => '<tr>' + r.map((v, i) => '<td' + (heads[i][1] ? ' class="num"' : '') + '>' + v + '</td>').join('') + '</tr>').join('') + (n > 80 ? '<tr><td colspan="' + heads.length + '" class="note">ועוד ' + (n - 80) + '</td></tr>' : '') + '</tbody></table></div>' : '<p class="note" style="margin:0 0 12px">אין. הכול מעודכן.</p>') + '</details>';
+}
+const byEmp = a => { const m = {}; a.forEach(x => m[x.emp] = (m[x.emp] || 0) + 1); return Object.keys(m).sort((x, y) => m[y] - m[x]).map(k => esc(k) + ' ' + m[k]).join(' · '); };
+function drawTodo() {
+  const nowS = localISO(new Date()), t = todayStr(), nm = v => String(v || '').replace(/\s+/g, ' ').trim();
+  const open = MD.cards.filter(c => c.stage === STG.open);
+  const paidO = open.filter(c => c.paid === 'כן');
+  const late = open.filter(c => c.paid !== 'כן' && c.follow && c.follow <= nowS).sort((a, b) => String(a.follow).localeCompare(String(b.follow)));
+  const mt = MD.meets.filter(m => m.status === BOOT.meet[0] && m.when && m.when < nowS).sort((a, b) => String(a.when).localeCompare(String(b.when)));
+  const ph = v => '<span class="phone">' + esc(v) + '</span>';
+  let top = todoSec('לקוחות שצריך לחזור אליהן', late.length ? money(sum(late, c => c.amount)) + ' בהצעות שמועד החזרה שלהן עבר · ' + byEmp(late) : 'הצעות פתוחות שמועד החזרה שלהן עבר',
+    [['לקוחה'], ['לחזור ב־'], ['טלפון'], ['עובדת'], ['תחום'], ['סכום', 1]], late.map(c => [esc(c.cust), shortDT(c.follow), ph(c.phone), esc(c.emp), esc(c.niche), money(c.amount)]));
+  top += todoSec('פגישות שעברו ולא עודכן מה קרה', mt.length ? byEmp(mt) : '', [['לקוחה'], ['מועד הפגישה'], ['טלפון'], ['עובדת']], mt.map(m => [esc(m.cust), shortDT(m.when), ph(m.phone), esc(m.emp)]));
+  top += todoSec('הצעה פתוחה שסומנה כשולמה', 'כנראה הלקוחה סגרה, והשלב לא עודכן. עד שיעודכן, המכירה לא נספרת', [['לקוחה'], ['עובדת'], ['נרשם ב־'], ['סכום', 1]], paidO.map(c => [esc(c.cust), esc(c.emp), shortD(c.created), money(c.amount)]));
+  $('todo-list').innerHTML = top;
+  // כפילויות נוספות: פגישה (אותו טלפון באותו יום), תלמידה (אותו טלפון או שם), ואותה מכירה פעמיים אצל אותה עובדת.
+  const dups = [], grp = (arr, key) => { const g = {}; arr.forEach(x => { const k = key(x); if (k) (g[k] = g[k] || []).push(x); }); return Object.keys(g).map(k => g[k]).filter(a => a.length > 1); };
+  grp(MD.meets, m => normPhone(m.phone) && m.when ? normPhone(m.phone) + dayOf(m.when) : '').forEach(a => a.forEach(m => dups.push([esc(m.cust), 'פגישה', esc(m.emp), shortDT(m.when) + ' · ' + esc(m.status), shortDT(m.created)])));
+  const sg = grp(MD.studs, x => normPhone(x.phone) ? 'p' + normPhone(x.phone) : ''), seenS = {}; sg.forEach(a => a.forEach(x => seenS[x.id] = 1));
+  sg.concat(grp(MD.studs.filter(x => !seenS[x.id]), x => nm(x.name))).forEach(a => a.forEach(x => dups.push([esc(x.name), 'תלמידה', esc(x.emp), esc(x.course) + ' · ' + esc(x.stage || ''), shortD(x.created)])));
+  grp(MD.cards, c => (normPhone(c.phone) || nm(c.cust)) + '|' + c.emp + '|' + c.niche + '|' + Number(c.amount)).filter(a => a.some(x => a.some(y => x !== y && Math.abs(new Date(x.created) - new Date(y.created)) <= 2 * 864e5)))
+    .forEach(a => a.forEach(c => dups.push([esc(c.cust), c.stage === STG.closed ? 'עסקה' : 'הצעה', esc(c.emp), esc(c.niche) + ' · ' + money(c.amount), shortDT(c.created)])));
+  // צ'קליסט חסר: מטפלת שרשמה עסקה או הצעה ביום עבודה, ולא מילאה צ'קליסט על אותו יום. 14 הימים האחרונים, בלי היום.
+  const lim = localISO(new Date(Date.now() - 14 * 864e5)).slice(0, 10), ckHas = {}; (MD.chk || []).forEach(c => ckHas[c.emp + dayOf(c.date)] = 1);
+  const miss = {}; MD.staff.filter(s => s.chk).forEach(s => MD.cards.filter(c => c.emp === s.name).forEach(c => { const d = dayOf(c.created); if (d >= lim && d >= '2026-12-21' && d < t && !isWeekend(d) && !ckHas[s.name + d]) miss[s.name + '|' + d] = 1; }));
+  const missR = Object.keys(miss).sort((a, b) => b.split('|')[1].localeCompare(a.split('|')[1])).map(k => [esc(k.split('|')[0]), dayName(k.split('|')[1])]);
+  const lim4 = localISO(new Date(Date.now() - 4 * 864e5)).slice(0, 10);
+  const away = MD.staff.filter(s => s.role !== 'מנהלת' && s.role !== 'הדגמה' && 'seen' in s && (!s.seen || dayOf(s.seen) < lim4)).map(s => [esc(s.name), s.seen ? shortDT(s.seen) : '<span class="down">אף פעם</span>']);
+  $('todo-more').innerHTML = todoSec('רישומים כפולים אחרים', 'אותה פגישה, אותה תלמידה או אותה מכירה שנרשמו פעמיים. צריך למחוק אחד מהם', [['שם'], ['סוג'], ['עובדת'], ['פרטים'], ['נרשם ב־']], dups)
+    + todoSec("רשמה לקוחה ולא מילאה צ'קליסט", 'מטפלות, בשבועיים האחרונים', [['עובדת'], ['היום']], missR)
+    + todoSec('לא נכנסו למערכת ב־4 הימים האחרונים', '', [['עובדת'], ['כניסה אחרונה']], away);
+  const ids = {}; MD.cards.forEach(c => ids[c.id] = 1);
+  TODO_N = late.length + mt.length + paidO.length + MD.meets.filter(m => m.status === BOOT.meet[3] && !(m.saleId && ids[m.saleId])).length + findDups(MD.cards).length + dups.length + missR.length;
+  mgrTabs(TODO_N);
+}
+// חיפוש ורישומים
+const RKINDS = [['all', 'הכול'], ['deal', 'עסקאות'], ['open', 'הצעות פתוחות'], ['lost', 'לא מעוניינות'], ['meet', 'פגישות'], ['stud', 'תלמידות']];
+function recsInit() {
+  const e = $('r-emp'), p = $('r-per'), ev = e.value, pv = p.value, ms = {};
+  ms[curMonth()] = 1; allRecs().forEach(r => { const k = String(r.date || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(k)) ms[k] = 1; });
+  e.innerHTML = '<option value="">כל העובדות</option>' + MD.staff.map(s => '<option>' + esc(s.name) + '</option>').join('');
+  p.innerHTML = '<option value="">כל הזמן</option>' + Object.keys(ms).sort().reverse().map(k => '<option value="' + k + '">' + monthName(k) + '</option>').join('');
+  e.value = ev; p.value = pv; if (e.selectedIndex < 0) e.value = ''; if (p.selectedIndex < 0) p.value = '';
+}
+function recsNow() {
+  const q = $('rq').value.trim(), qd = q.replace(/\D/g, ''), ql = q.replace(/\s+/g, ' '), emp = $('r-emp').value, per = $('r-per').value;
+  return allRecs().filter(r => (RK === 'all' || r.k === RK) && (!emp || r.emp === emp) && (!per || String(r.date || '').slice(0, 7) === per)
+    && (!q || String(r.cust || '').replace(/\s+/g, ' ').indexOf(ql) >= 0 || (qd.length >= 3 && String(r.phone || '').replace(/\D/g, '').indexOf(qd) >= 0)))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+function drawRecs() {
+  if (!MD) return;
+  $('r-kind').innerHTML = RKINDS.map(k => '<button type="button" data-k="' + k[0] + '"' + (RK === k[0] ? ' class="on"' : '') + '>' + k[1] + '</button>').join('');
+  const L = recsNow(), deals = L.filter(r => r.k === 'deal'), op = L.filter(r => r.k === 'open');
+  $('r-sum').innerHTML = 'נמצאו <b>' + L.length + '</b> רישומים' + (deals.length ? ' · ' + deals.length + ' עסקאות, ' + money(sum(deals, r => r.amount)) : '') + (op.length ? ' · ' + op.length + ' הצעות פתוחות, ' + money(sum(op, r => r.amount)) : '');
+  $('tb-recs').innerHTML = !L.length ? '<div class="empty">לא נמצאו רישומים.</div>' : '<table><thead><tr><th>לקוחה</th><th>סוג</th><th>תאריך</th><th>עובדת</th><th>טלפון</th><th>פרטים</th><th class="num">סכום</th><th>עוד</th></tr></thead><tbody>'
+    + L.slice(0, 200).map(r => '<tr><td>' + esc(r.cust) + '</td><td>' + recBadge(r) + '</td><td>' + shortDT(r.date) + '</td><td>' + esc(r.emp) + '</td><td class="phone">' + esc(r.phone) + '</td><td>' + esc(r.what) + '</td><td class="num">' + (r.amount === '' ? '' : money(r.amount)) + '</td><td class="note">' + esc(String(r.more || '').replace(/^'/, '')) + '</td></tr>').join('')
+    + (L.length > 200 ? '<tr><td colspan="8" class="note">מוצגים 200 הראשונים מתוך ' + L.length + '. אפשר לצמצם בחיפוש, או להוריד הכול לאקסל.</td></tr>' : '') + '</tbody></table>';
+}
+$('rq').addEventListener('input', () => { drawRecs(); labelTables(); });
+['r-emp', 'r-per'].forEach(i => $(i).addEventListener('change', () => { drawRecs(); labelTables(); }));
+$('r-kind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { RK = b.dataset.k; drawRecs(); labelTables(); } });
+// קובץ לאקסל של מה שמוצג עכשיו. תא שמתחיל בסימן של נוסחה נשמר כטקסט.
+function recsCsv() {
+  if (!MD) return;
+  const cell = v => { v = String(v == null ? '' : v).replace(/^'/, ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const rows = [['לקוחה', 'סוג', 'תאריך', 'עובדת', 'טלפון', 'פרטים', 'סכום', 'עוד']].concat(recsNow().map(r => [r.cust, r.kind, String(r.date || '').replace('T', ' '), r.emp, r.phone, r.what, r.amount, r.more]));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'mechirot-hamachon-' + todayStr() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('הקובץ ירד ✓');
 }
 
 /* ---------- התחלה ---------- */
