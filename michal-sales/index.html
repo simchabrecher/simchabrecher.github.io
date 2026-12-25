@@ -535,7 +535,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
     <div data-mt="today">
       <div class="mbar"><h1>סיכום יומי</h1><div class="mnav"><button onclick="shiftDay(-1)" aria-label="היום הקודם">→</button><b id="mg-day" style="min-width:170px"></b><button onclick="shiftDay(1)" aria-label="היום הבא">←</button></div></div>
       <div class="kpis" id="d-kpis"></div>
-      <div class="card" style="margin-bottom:16px"><h2>מה כל אחת עשתה</h2><p class="cap">עסקאות לפי יום הסגירה. הצעות, פגישות ותלמידות לפי יום ההקלדה. לחיצה על שם פותחת את כל הרישומים שלה.</p><div class="scroll" id="tb-day"></div><p class="note" id="d-out" style="margin:10px 0 0"></p></div>
+      <div class="card" style="margin-bottom:16px"><h2>מה כל אחת עשתה</h2><p class="cap">עסקאות לפי יום הסגירה. הצעות, פגישות ותלמידות לפי יום ההקלדה. "כניסה אחרונה" היא הפעם האחרונה שהעובדת נכנסה למערכת, בכל יום שהוא. לחיצה על שם פותחת את כל הרישומים שלה.</p><div class="scroll" id="tb-day"></div><p class="note" id="d-out" style="margin:10px 0 0"></p></div>
       <div class="card"><h2>כל מה שנרשם ביום הזה</h2><p class="cap">לפי שעת ההקלדה</p><div class="scroll" id="tb-dayl"></div></div>
     </div>
 
@@ -1933,7 +1933,7 @@ function drawDay() {
   MD.staff.forEach(s => { const f = a => a.filter(x => x.emp === s.name), d = f(deals), o = f(offers), m = f(meets), u = f(upd), st = f(studs), ck = f(chk).length;
     const any = d.length + o.length + m.length + u.length + st.length + ck, in1 = dayOf(s.seen) === D;
     if (isT && !in1 && !any && s.role !== 'מנהלת' && s.role !== 'הדגמה') idle.push(s.name);
-    if (!any && !in1) return;
+    if (!any && !in1 && (s.role === 'מנהלת' || s.role === 'הדגמה')) return;
     shown++;
     h += '<tr><td>' + empBtn(s.name) + '</td><td class="num">' + (d.length || '–') + '</td><td class="num">' + (d.length ? money(sum(d, c => c.amount)) : '–') + '</td><td class="num">' + (o.length ? o.length + ' (' + money(sum(o, c => c.amount)) + ')' : '–') + '</td><td class="num">' + (m.length || '–') + '</td><td class="num">' + (u.length || '–') + '</td><td class="num">' + (st.length || '–') + '</td><td class="num">'
       + (s.chk === false ? 'לא צריכה' : ck ? '✓' : (d.length + o.length ? '<span class="down">' + (isT ? 'עוד לא מילאה' : 'לא מילאה') + '</span>' : '–')) + '</td><td class="num">' + (s.seen ? shortDT(s.seen) : '–') + '</td></tr>'; });
