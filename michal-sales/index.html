@@ -544,7 +544,7 @@ tr.total td{font-weight:700;background:var(--gold-soft)}
       <p class="cap" style="margin-top:-8px">מכל החודשים. לחיצה על שורה פותחת את הפירוט. המערכת רק מראה, ולא משנה שום רישום במקום העובדת.</p>
       <div id="todo-list"></div>
       <details class="todo" id="dt-nosale"><summary><span class="n" id="cn-nosale">0</span><span class="tt">נסגרה עסקה, וחסרים פרטי המכירה<small>פגישות שסומן בהן "נסגרה עסקה" ולא נרשמה מכירה</small></span></summary><div class="scroll" id="tb-nosale"></div></details>
-      <details class="todo" id="dt-dup"><summary><span class="n" id="cn-dup">0</span><span class="tt">לקוחה שנרשמה אצל יותר מעובדת אחת<small>אותו טלפון או אותו שם מלא, בהפרש של עד 60 יום. כדאי לבדוק שזו לא אותה מכירה פעמיים</small></span></summary><div class="scroll" id="tb-dup"></div></details>
+      <details class="todo" id="dt-dup"><summary><span class="n" id="cn-dup">0</span><span class="tt">לקוחה שנרשמה אצל יותר מעובדת אחת<small>אותו טלפון או אותו שם מלא, בהפרש של עד 60 יום. כשהתחום והסכום זהים, שתי העובדות נשאלות בכניסה אם זו אותה מכירה, והתשובה שלהן מופיעה כאן</small></span></summary><div class="scroll" id="tb-dup"></div></details>
       <div id="todo-more"></div>
     </div>
 
@@ -713,14 +713,14 @@ function autoLogin() {
 }
 function logout() {
   if (Q.length && !confirm('יש שמירה שעוד לא הסתיימה. היא שמורה במכשיר הזה, ותישלח בכניסה הבאה שלך מכאן. לצאת בכל זאת?')) return;
-  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); MTALERT = ''; SLALERT = ''; HOLD = false; FLALERT = ''; clearInterval(QT); clearTimeout(QWAIT); Q.length = 0; QTRY = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
+  forget(); SESSION++; CKD = 't'; CKE = null; document.querySelectorAll('.ckalert').forEach(x => x.remove()); MTALERT = ''; SLALERT = ''; HOLD = false; FLALERT = ''; TWALERT = ''; clearInterval(QT); clearTimeout(QWAIT); Q.length = 0; QTRY = 0; failBar(); ME = null; PIN = ''; SEEALL = false; ALL = null; DATA = {cards:[],meets:[],studs:[]}; go('s-names');
 }
 
 /* ---------- שמירה ברקע ---------- */
 // כל שמירה נכנסת לתור ונשלחת לשרת ברקע, אחת אחרי השנייה. העובדת ממשיכה לעבוד בינתיים.
 const Q = []; let QRUN = false;
 function withPending(d) {
-  d = {cards: (d.cards || []).slice(), meets: (d.meets || []).slice(), studs: (d.studs || []).slice(), abs: (d.abs || []).slice(), chk: (d.chk || []).slice(), sale: (d.sale || []).slice(), month: d.month, now: d.now};
+  d = {cards: (d.cards || []).slice(), meets: (d.meets || []).slice(), studs: (d.studs || []).slice(), abs: (d.abs || []).slice(), chk: (d.chk || []).slice(), sale: (d.sale || []).slice(), twins: (d.twins || []).slice(), month: d.month, now: d.now};
   Q.forEach(j => {
     if (j.obj.meetId) { d.sale = d.sale.filter(x => x.id !== j.obj.meetId); d.meets = d.meets.map(m => m.id === j.obj.meetId ? Object.assign({}, m, {status: BOOT.meet[3], closer: ME, saleId: 'new'}) : m); }
     if (j.del) { d[j.list] = d[j.list].filter(x => x.id !== j.obj.id); return; }
@@ -898,13 +898,30 @@ let SLALERT = '', HOLD = false; // HOLD: באמצע רישום מכירה מתו
 function saleAlert() {
   const n = (DATA.sale || []).length;
   if (HOLD || LOADING || isDemo() || document.querySelector('.ckalert')) return;
-  if (!n || SLALERT === ME) { followAlert(); return; }
+  if (!n || SLALERT === ME) { twinAlert(); return; }
   SLALERT = ME;
   askBox('💰', 'חסרים פרטי המכירה', (n === 1 ? 'יש פגישה אחת שנסגרה בה עסקה' : 'יש ' + n + ' פגישות שנסגרה בהן עסקה') + ', אבל המכירה עוד לא נרשמה.', [['go', 'להשלים עכשיו', 'save'], ['later', 'אחר כך', 'cancel']], a => {
-    if (a === 'go') { showTab('t-cards'); $('sale-todo').scrollIntoView({behavior: 'smooth', block: 'start'}); } else followAlert(); });
+    if (a === 'go') { showTab('t-cards'); $('sale-todo').scrollIntoView({behavior: 'smooth', block: 'start'}); } else twinAlert(); });
 }
 // תזכורת אחת בכל כניסה: לקוחות שסוכם לחזור אליהן והיום הגיע (או עבר).
 let FLALERT = '';
+// רישום שלי שנראה כמו אותה מכירה אצל עובדת אחרת, ועוד לא עניתי עליו. חוזר בכל כניסה עד שיש תשובה.
+let TWALERT = '';
+function twinAlert(force) {
+  if (HOLD || LOADING || isDemo() || document.querySelector('.ckalert')) return;
+  const tw = (DATA.twins || [])[0];
+  if (!tw || (TWALERT === ME && !force)) { followAlert(); return; }
+  TWALERT = ME;
+  const send = (how, why) => { const my = SESSION; call('twinAnswer', ME, PIN, {id: tw.id, how: how, why: why || ''}).then(d => { if (my !== SESSION) return; rememberData(d); DATA = withPending(d); drawAll();
+      toast(how === 'hers' ? 'הרישום שלך נמחק ✓' : 'התשובה נשמרה ✓'); setTimeout(() => twinAlert(true), 400); }, e => { toast(e && e.server ? e.message : 'אין חיבור כרגע. נשאל שוב בכניסה הבאה'); followAlert(); }); };
+  askBox('👯', 'זו אותה מכירה?', 'גם <b>' + esc(tw.emp) + '</b> רשמה את <b>' + esc(tw.cust) + '</b>: ' + esc(tw.niche) + ', ' + money(tw.amount) + ' (ב־' + shortD(tw.edate) + '). אצלך זה רשום מ־' + shortD(tw.date) + '.'
+    + (tw.esays ? '<br>' + esc(tw.emp) + ' ענתה: "' + esc(tw.esays) + '".' : '') + '<br>זו אותה מכירה?',
+    [['mine', 'אותה מכירה, והיא שלי', 'save'], ['hers', 'אותה מכירה, והיא של ' + esc(tw.emp), 'cancel'], ['other', 'לא, אלה שתי מכירות', 'cancel'], ['later', 'אחר כך', 'cancel']], a => {
+      if (a === 'later') { followAlert(); return; }
+      if (a === 'mine') { send('mine'); return; }
+      if (a === 'hers') { if (confirm('הרישום שלך של ' + tw.cust + ' יימחק, והמכירה תישאר אצל ' + tw.emp + '. למחוק?')) send('hers'); else twinAlert(true); return; }
+      whyBox('שתי מכירות', 'במה המכירה שלך שונה מזו שרשומה אצל ' + esc(tw.emp) + '?', why => { if (why) send('other', why); else twinAlert(true); }); });
+}
 function followAlert() {
   if (HOLD || LOADING || isDemo() || FLALERT === ME || document.querySelector('.ckalert')) return;
   const t = todayStr(), due = (DATA.cards || []).filter(c => c.stage === STG.open && !c._pending && !paidOpen(c) && c.follow && c.follow.slice(0, 10) <= t).sort((a, b) => String(a.follow).localeCompare(String(b.follow)));
@@ -986,16 +1003,38 @@ function missCard() {
 // לקוחה שכבר רשומה (אותו טלפון) אצל עובדת כלשהי ב־60 הימים האחרונים: שואלים לפני שממשיכים. אם הבדיקה לא עונה תוך 6 שניות – ממשיכים.
 let CDUP = false;
 const normPh = p => { let d = String(p || '').replace(/\D/g, ''); if (d.indexOf('972') === 0) d = '0' + d.slice(3); return d; };
-function cardDupAsk(phone, id, go) {
-  if (CDUP) return; if (!normPh(phone) || isDemo()) { go(); return; }
+// שאלה עם שורת הסבר קצרה: למה זו מכירה נוספת.
+function whyBox(title, html, cb) {
+  const box = document.createElement('div'); box.className = 'ckalert'; box.setAttribute('role', 'alertdialog');
+  box.innerHTML = '<div class="in"><div class="ic">✍️</div><h3>' + title + '</h3><p>' + html + '</p><input class="inp" id="why-inp" maxlength="120" autocomplete="off" placeholder="למשל: סדרה שנייה" style="margin-bottom:6px"><p class="miss" id="why-miss" style="min-height:20px;margin:0 0 8px"></p>'
+    + '<button type="button" class="save" data-a="ok">לשמור</button><button type="button" class="cancel" data-a="no">לבטל</button></div>';
+  document.body.appendChild(box); setTimeout(() => { const i = box.querySelector('input'); if (i) i.focus(); }, 50);
+  box.addEventListener('click', e => { const bt = e.target.closest('button[data-a]'); if (!bt) return;
+    if (bt.dataset.a === 'no') { box.remove(); cb(null); return; }
+    const v = box.querySelector('input').value.replace(/\s+/g, ' ').trim();
+    if (v.length < 2) { box.querySelector('#why-miss').textContent = 'צריך לכתוב במילה או שתיים'; return; }
+    box.remove(); cb(v); });
+}
+// לפני שמירה של לקוחה חדשה: האם היא כבר רשומה אצל עובדת אחרת. אם זו אותה מכירה בדיוק, העובדת חייבת לענות.
+// go מקבל את התשובה: כלום, או {dup: 'mine' | 'other', why}.
+function cardDupAsk(c, id, go, onlySame) {
+  if (CDUP) return; if ((!normPh(c.phone) && !String(c.cust || '').trim()) || isDemo()) { go(); return; }
   const tk = CDUP = {};
   const done = r => { if (CDUP !== tk) return; CDUP = false;
-    if (!r) { go(); return; }
-    const who = r.emp === 'את' ? 'כבר רשמת' : esc(r.emp) + ' כבר רשמה';
-    askBox('👯', 'הלקוחה כבר רשומה?', who + ' לקוחה עם הטלפון הזה' + (r.cust ? ' (' + esc(r.cust) + ')' : '') + ', ב־' + esc(r.date) + ', ' + esc(r.stage) + '.<br>כדאי לבדוק איתה שזו לא אותה לקוחה.<br>להמשיך בכל זאת?', [['yes', 'כן, להמשיך', 'save'], ['no', 'לא, לעצור', 'cancel']], a => { if (a === 'yes') go(); }); };
+    if (!r || (onlySame && !r.same)) { go(); return; }
+    if (r.same) {
+      askBox('👯', 'זו אותה מכירה?', 'המכירה הזאת כבר רשומה אצל <b>' + esc(r.emp) + '</b>, מ־' + esc(r.date) + ':<br><b>' + esc(r.cust) + '</b> · ' + esc(r.niche) + ' · ' + money(r.amount) + ' · ' + esc(r.stage) + '.',
+        [['same', 'כן, אותה מכירה. לא לרשום', 'save'], ['mine', 'אותה מכירה, והיא שלי', 'cancel'], ['other', 'לא, זו מכירה נוספת', 'cancel']], a => {
+          if (a === 'same') { toast('לא נרשם. המכירה כבר רשומה אצל ' + r.emp); return; }
+          if (a === 'mine') { toast(r.emp + ' תקבל על זה שאלה בכניסה הבאה שלה'); go({dup: 'mine'}); return; }
+          whyBox('מכירה נוספת', 'במה היא שונה מהמכירה שרשומה אצל ' + esc(r.emp) + '?', why => { if (why) go({dup: 'other', why: why}); }); });
+      return;
+    }
+    askBox('👯', 'הלקוחה כבר רשומה?', esc(r.emp) + ' כבר רשמה לקוחה ' + (normPh(c.phone) ? 'עם הטלפון הזה' : 'בשם הזה') + (r.cust ? ' (' + esc(r.cust) + ')' : '') + ', ב־' + esc(r.date) + ', ' + esc(r.stage) + '.<br>כדאי לבדוק איתה שזו לא אותה לקוחה.<br>להמשיך בכל זאת?', [['yes', 'כן, להמשיך', 'save'], ['no', 'לא, לעצור', 'cancel']], a => { if (a === 'yes') go(); }); };
   setTimeout(() => done(null), 6000);
-  call('cardDup', ME, PIN, phone, id || '').then(done, () => done(null));
+  call('cardDup', ME, PIN, c.phone || '', id || '', c.cust || '', c.niche || '', c.amount || 0).then(done, () => done(null));
 }
+let DUPANS = null;
 function saveCard(ok, dok, tok) {
   TRIED = true; if (missCard().length) return;
   if (!ok && F.stage === STG.open && F.paid === 'כן') { askBox('💳', 'סימנת שהיא שילמה', 'אם היא שילמה, היא כבר סגרה.<br>לסמן "סגרה"?', [['yes', 'כן, היא סגרה', 'save'], ['no', 'לא, להשאיר הצעה', 'cancel']], a => {
@@ -1008,7 +1047,9 @@ function saveCard(ok, dok, tok) {
   };
   if (c.stage === STG.closed && c.paid === 'כן' && !c.paidAmt) c.paidAmt = c.amount;
   const old = c.id ? (DATA.cards.find(x => x.id === c.id) || {}) : {};
-  if (!dok && normPh(c.phone) && normPh(c.phone) !== normPh(old.phone)) { cardDupAsk(c.phone, c.id, () => saveCard(true, true, tok)); return; }
+  if (!dok) DUPANS = null;
+  if (!dok && (!c.id || (normPh(c.phone) && normPh(c.phone) !== normPh(old.phone)))) { cardDupAsk(c, c.id, ans => { DUPANS = ans || null; saveCard(true, true, tok); }); return; }
+  if (!c.id && DUPANS) { c.dup = DUPANS.dup; if (DUPANS.why) c.why = DUPANS.why; }
   if (!tok && !c.id && twinCard(c)) { twinAsk(c, () => saveCard(true, true, true)); return; }
   const nowS = localISO(new Date());
   const view = Object.assign({}, old, c, {
@@ -1016,7 +1057,7 @@ function saveCard(ok, dok, tok) {
     created: old.created || nowS, updated: nowS
   });
   toast(c.follow !== $('f-follow').value ? 'נשמר ✓ בשישי ובשבת סגור, החזרה עברה ליום ראשון' : F.id ? 'הכרטיס עודכן ✓' : (c.stage === STG.open ? 'ההצעה נשמרה ✓' : 'המכירה נשמרה ✓'));
-  resetCard(); enqueue('saveCard', 'cards', c, view);
+  DUPANS = null; resetCard(); enqueue('saveCard', 'cards', c, view);
 }
 function editCard(id) {
   const c = DATA.cards.find(x => x.id === id); if (!c) return;
@@ -1276,7 +1317,7 @@ function wizWho() {
   if (!W.cust) { $('w-miss').textContent = 'צריך לכתוב את שם הלקוחה'; $('w-cust').focus(); return; }
   if (W.stage === STG.open && !W.phone) { $('w-miss').textContent = 'בהצעה צריך טלפון, כדי לחזור אליה'; $('w-phone').focus(); return; }
   if (phoneBad(W.phone)) { $('w-miss').textContent = PHONE_MSG; $('w-phone').focus(); return; }
-  cardDupAsk(W.phone, '', wizNext);
+  cardDupAsk({phone: W.phone, cust: W.cust}, '', () => wizNext());
 }
 function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; } W.amount = a; wizNext(); }
 function wizFollow() { const v = $('w-follow').value; if (!v) { $('w-miss').textContent = 'בחרי מתי לחזור אליה'; return; } W.follow = openDay(v); wizSave(); if (v !== openDay(v)) toast('בשישי ובשבת המכון סגור. החזרה עברה ליום ראשון'); }
@@ -1284,11 +1325,13 @@ function wizSave(tok) {
   if ($('w-notes')) W.notes = $('w-notes').value.trim();
   if ($('w-cdate') && $('w-cdate').value) W.cdate = $('w-cdate').value;
   if (tok !== true && !W.meetId && twinCard({id: '', niche: W.niche, amount: W.amount, phone: W.phone || '', cust: W.cust})) { twinAsk({id: '', niche: W.niche, amount: W.amount, phone: W.phone || '', cust: W.cust}, () => wizSave(true)); return; }
+  if (tok !== 2 && !W.meetId) { cardDupAsk({phone: W.phone || '', cust: W.cust, niche: W.niche, amount: W.amount}, '', ans => { W.dup = ans || null; wizSave(2); }, true); return; }
   const open = W.stage === STG.open;
   const c = {id: '', stage: W.stage, niche: W.niche, cust: W.cust, phone: W.phone || '', what: W.what || '', amount: W.amount,
     started: open ? 'לא' : (W.started || 'לא'), paid: open ? 'לא' : (W.paid || 'לא'), pay: open ? '' : (W.pay || ''),
     paidAmt: open ? 0 : (W.paidAmt || 0), nc: W.nc, follow: open ? W.follow : '', closeDate: open ? '' : W.cdate, notes: W.notes || ''};
   if (W.meetId && !open) c.meetId = W.meetId;
+  if (W.dup) { c.dup = W.dup.dup; if (W.dup.why) c.why = W.dup.why; }
   const back = W.back;
   const nowS = localISO(new Date());
   const before = monthSum().sum;
@@ -1877,11 +1920,12 @@ function drawDups() {
   $('cn-dup').textContent = groups.length; $('dt-dup').classList.toggle('ok', !groups.length);
   if (!groups.length) { $('tb-dup').innerHTML = '<div class="empty">לא נמצאו לקוחות שנרשמו אצל יותר מעובדת אחת.</div>'; return; }
   const st = c => c.stage === STG.closed ? 'סגרה' : c.stage === STG.open ? 'הצעה' : 'לא מעוניינת';
-  let h = '<table><thead><tr><th>לקוחה</th><th>טלפון</th><th>עובדת</th><th>נרשמה ב־</th><th>תחום</th><th class="num">סכום</th><th>מצב</th></tr></thead><tbody>';
+  let h = '<table><thead><tr><th>לקוחה</th><th>טלפון</th><th>עובדת</th><th>נרשמה ב־</th><th>תחום</th><th class="num">סכום</th><th>מצב</th><th>מה ענתה</th></tr></thead><tbody>';
+  const ans = c => { const v = String(c.dup || '').replace(/^'/, ''); return v ? esc(v) : '<span class="note">עוד לא ענתה</span>'; };
   groups.slice(0, 40).forEach(a => a.forEach((c, i) => {
-    h += '<tr' + (i ? '' : ' style="border-top:2px solid #CFC7B0"') + '><td>' + esc(c.cust) + '</td><td class="phone">' + esc(c.phone) + '</td><td><b>' + esc(c.emp) + '</b></td><td>' + shortD(c.created) + '</td><td>' + esc(c.niche) + '</td><td class="num">' + money(c.amount) + '</td><td>' + st(c) + '</td></tr>';
+    h += '<tr' + (i ? '' : ' style="border-top:2px solid #CFC7B0"') + '><td>' + esc(c.cust) + '</td><td class="phone">' + esc(c.phone) + '</td><td><b>' + esc(c.emp) + '</b></td><td>' + shortD(c.created) + '</td><td>' + esc(c.niche) + '</td><td class="num">' + money(c.amount) + '</td><td>' + st(c) + '</td><td>' + (a.filter(x => String(x.dup || '').indexOf('והיא שלי') >= 0).length > 1 && String(c.dup || '').indexOf('והיא שלי') >= 0 ? '<span class="down">מחלוקת: </span>' : '') + ans(c) + '</td></tr>';
   }));
-  if (groups.length > 40) h += '<tr><td colspan="7" class="note">ועוד ' + (groups.length - 40) + ' מקרים. הרשימה המלאה בגיליון.</td></tr>';
+  if (groups.length > 40) h += '<tr><td colspan="8" class="note">ועוד ' + (groups.length - 40) + ' מקרים. הרשימה המלאה בגיליון.</td></tr>';
   $('tb-dup').innerHTML = h + '</tbody></table>';
 }
 
