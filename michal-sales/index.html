@@ -914,7 +914,7 @@ function twinAlert(force) {
   TWALERT = ME;
   const send = (how, why) => { const my = SESSION; call('twinAnswer', ME, PIN, {id: tw.id, how: how, why: why || ''}).then(d => { if (my !== SESSION) return; rememberData(d); DATA = withPending(d); drawAll();
       toast(how === 'hers' ? 'הרישום שלך נמחק ✓' : 'התשובה נשמרה ✓'); setTimeout(() => twinAlert(true), 400); }, e => { toast(e && e.server ? e.message : 'אין חיבור כרגע. נשאל שוב בכניסה הבאה'); followAlert(); }); };
-  askBox('👯', 'זו אותה מכירה?', 'גם <b>' + esc(tw.emp) + '</b> רשמה את <b>' + esc(tw.cust) + '</b>: ' + esc(tw.niche) + ', ' + money(tw.amount) + ' (ב־' + shortD(tw.edate) + '). אצלך זה רשום מ־' + shortD(tw.date) + '.'
+  askBox('👯', tw.maybe ? 'אולי זו אותה מכירה?' : 'זו אותה מכירה?', 'גם <b>' + esc(tw.emp) + '</b> רשמה את <b>' + esc(tw.maybe && tw.ecust ? tw.ecust : tw.cust) + '</b>' + (tw.maybe ? ' (אצלך: ' + esc(tw.cust) + ')' : '') + ': ' + esc(tw.niche) + ', ' + money(tw.amount) + ' (ב־' + shortD(tw.edate) + '). אצלך זה רשום מ־' + shortD(tw.date) + '.'
     + (tw.esays ? '<br>' + esc(tw.emp) + ' ענתה: "' + esc(tw.esays) + '".' : '') + '<br>זו אותה מכירה?',
     [['mine', 'אותה מכירה, והיא שלי', 'save'], ['hers', 'אותה מכירה, והיא של ' + esc(tw.emp), 'cancel'], ['other', 'לא, אלה שתי מכירות', 'cancel'], ['later', 'אחר כך', 'cancel']], a => {
       if (a === 'later') { followAlert(); return; }
@@ -980,7 +980,7 @@ function renderCard() {
   $('open-box').classList.toggle('hide', !open);
   $('what-l').textContent = open ? 'מה הוצע לה' : 'מה נמכר';
   $('amt-l').innerHTML = (open ? 'סכום ההצעה' : 'סכום העסקה המלא') + ' <small>(₪, כולל מע"מ)</small>';
-  $('ph-note').textContent = open ? '(חובה בהצעה, כדי לחזור אליה)' : '';
+  $('ph-note').textContent = open ? '(חובה בהצעה, כדי לחזור אליה)' : '(לא חובה, אבל כדאי אם את יודעת)';
   $('f-save').textContent = edit ? 'שמירת העדכון' : (open ? 'שמירת ההצעה' : 'שמירת המכירה');
   if (TRIED) missCard();
 }
@@ -1023,14 +1023,14 @@ function cardDupAsk(c, id, go, onlySame) {
   const done = r => { if (CDUP !== tk) return; CDUP = false;
     if (!r || (onlySame && !r.same)) { go(); return; }
     if (r.same) {
-      askBox('👯', 'זו אותה מכירה?', 'המכירה הזאת כבר רשומה אצל <b>' + esc(r.emp) + '</b>, מ־' + esc(r.date) + ':<br><b>' + esc(r.cust) + '</b> · ' + esc(r.niche) + ' · ' + money(r.amount) + ' · ' + esc(r.stage) + '.',
+      askBox('👯', r.maybe ? 'אולי זו אותה מכירה?' : 'זו אותה מכירה?', (r.maybe ? 'מכירה דומה מאוד, עם שם כמעט זהה, כבר רשומה אצל <b>' : 'המכירה הזאת כבר רשומה אצל <b>') + esc(r.emp) + '</b>, מ־' + esc(r.date) + ':<br><b>' + esc(r.cust) + '</b> · ' + esc(r.niche) + ' · ' + money(r.amount) + ' · ' + esc(r.stage) + '.',
         [['same', 'כן, אותה מכירה. לא לרשום', 'save'], ['mine', 'אותה מכירה, והיא שלי', 'cancel'], ['other', 'לא, זו מכירה נוספת', 'cancel']], a => {
           if (a === 'same') { toast('לא נרשם. המכירה כבר רשומה אצל ' + r.emp); return; }
           if (a === 'mine') { toast(r.emp + ' תקבל על זה שאלה בכניסה הבאה שלה'); go({dup: 'mine'}); return; }
           whyBox('מכירה נוספת', 'במה היא שונה מהמכירה שרשומה אצל ' + esc(r.emp) + '?', why => { if (why) go({dup: 'other', why: why}); }); });
       return;
     }
-    askBox('👯', 'הלקוחה כבר רשומה?', esc(r.emp) + ' כבר רשמה לקוחה ' + (normPh(c.phone) ? 'עם הטלפון הזה' : 'בשם הזה') + (r.cust ? ' (' + esc(r.cust) + ')' : '') + ', ב־' + esc(r.date) + ', ' + esc(r.stage) + '.<br>כדאי לבדוק איתה שזו לא אותה לקוחה.<br>להמשיך בכל זאת?', [['yes', 'כן, להמשיך', 'save'], ['no', 'לא, לעצור', 'cancel']], a => { if (a === 'yes') go(); }); };
+    askBox('👯', r.maybe ? 'אולי הלקוחה כבר רשומה?' : 'הלקוחה כבר רשומה?', esc(r.emp) + ' כבר רשמה לקוחה ' + (r.maybe ? 'בשם כמעט זהה' : normPh(c.phone) ? 'עם הטלפון הזה' : 'בשם הזה') + (r.cust ? ' (' + esc(r.cust) + ')' : '') + ', ב־' + esc(r.date) + ', ' + esc(r.stage) + '.<br>כדאי לבדוק איתה שזו לא אותה לקוחה.<br>להמשיך בכל זאת?', [['yes', 'כן, להמשיך', 'save'], ['no', 'לא, לעצור', 'cancel']], a => { if (a === 'yes') go(); }); };
   setTimeout(() => done(null), 6000);
   call('cardDup', ME, PIN, c.phone || '', id || '', c.cust || '', c.niche || '', c.amount || 0).then(done, () => done(null));
 }
@@ -1265,7 +1265,7 @@ function drawWiz() {
   } else if (st === 'who') {
     h += '<div class="wz-q">מי הלקוחה?</div><p class="wz-h">' + (open ? 'הטלפון חובה, כדי שנוכל לחזור אליה' : 'השם מספיק. טלפון ומה נמכר עוזרים, אבל לא חובה') + '</p>'
       + '<div class="field"><input class="inp" id="w-cust" placeholder="שם הלקוחה" autocomplete="off" value="' + esc(W.cust || '') + '"></div>'
-      + '<div class="field"><input class="inp phone" id="w-phone" inputmode="tel" placeholder="טלפון' + (open ? '' : ' (לא חובה)') + '" autocomplete="off" value="' + esc(W.phone || '') + '"></div>'
+      + '<div class="field"><input class="inp phone" id="w-phone" inputmode="tel" placeholder="טלפון' + (open ? '' : ' (לא חובה)') + '" autocomplete="off" value="' + esc(W.phone || '') + '">' + (open ? '' : '<small class="note" style="display:block;margin-top:4px">כדאי להוסיף טלפון, אם את יודעת. כך נזהה אם הלקוחה כבר רשומה.</small>') + '</div>'
       + '<div class="field"><input class="inp" id="w-what" placeholder="' + (open ? 'מה הצעת לה? (לא חובה)' : 'מה נמכר? (לא חובה)') + '" autocomplete="off" value="' + esc(W.what || '') + '"></div>'
       + '<button class="save wz-next" onclick="wizWho()">המשך</button><div class="missing" id="w-miss"></div>';
   } else if (st === 'amt') {
@@ -1862,15 +1862,25 @@ function drawOpen(open) {
 }
 // לקוחה שנרשמה אצל יותר מעובדת אחת: אותו טלפון (9 הספרות האחרונות) או אותו שם מלא (שתי מילים לפחות)
 const normPhone = p => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 9 ? d.slice(-9) : ''; };
+const nameKeys = n => { const t = String(n || '').replace(/^'/, '').replace(/['"״׳.\-]/g, ' ').replace(/\s+/g, ' ').trim().replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ץ/g, 'צ').replace(/ף/g, 'פ').replace(/ך/g, 'כ');
+  const w = t ? t.split(' ') : []; return w.length >= 2 && w.join('').length >= 4 ? {a: w.join(''), b: w.slice().sort().join('')} : null; };
+const oneOff = (a, b) => { if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 6) return false; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1); };
 const normName = n => { const t = String(n || '').replace(/['"״׳.\-]/g, ' ').replace(/\s+/g, ' ').trim(); return t.split(' ').length >= 2 ? t : ''; };
 function findDups(cards) {
   const par = cards.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i])), seen = {};
   cards.forEach((c, i) => {
     const ks = [];
     if (normPhone(c.phone)) ks.push('p' + normPhone(c.phone));
-    if (normName(c.cust)) ks.push('n' + normName(c.cust));
+    const nk = nameKeys(c.cust);
+    if (nk) { ks.push('n' + nk.a); ks.push('s' + nk.b); }
     ks.forEach(k => { if (seen[k] != null) par[f(i)] = f(seen[k]); else seen[k] = i; });
   });
+  // אותו תחום ואותו סכום, ושם שנבדל באות אחת: גם זה נחשב אותה לקוחה, כשלאחת מהן אין טלפון.
+  const bk = {}; cards.forEach((c, i) => { const k = c.niche + '|' + Number(c.amount); (bk[k] = bk[k] || []).push(i); });
+  Object.keys(bk).forEach(k => { const a = bk[k]; for (let x = 0; x < a.length; x++) for (let y = x + 1; y < a.length; y++) {
+    const cx = cards[a[x]], cy = cards[a[y]]; if (cx.emp === cy.emp || (normPhone(cx.phone) && normPhone(cy.phone))) continue;
+    const p = nameKeys(cx.cust), q = nameKeys(cy.cust); if (p && q && (oneOff(p.a, q.a) || oneOff(p.b, q.b))) par[f(a[x])] = f(a[y]); } });
   const g = {};
   cards.forEach((c, i) => { const r = f(i); (g[r] = g[r] || []).push(c); });
   const near = a => a.some(x => a.some(y => x.emp !== y.emp && Math.abs(new Date(x.created) - new Date(y.created)) <= 60 * 864e5));
