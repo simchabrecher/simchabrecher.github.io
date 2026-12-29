@@ -1035,8 +1035,17 @@ function cardDupAsk(c, id, go, onlySame) {
   call('cardDup', ME, PIN, c.phone || '', id || '', c.cust || '', c.niche || '', c.amount || 0).then(done, () => done(null));
 }
 let DUPANS = null;
+// סכום גבוה מ־15,000 ₪: שואלים אם הוא נכון, כדי לתפוס טעות הקלדה.
+const AMT_ASK = 15000;
+let AMTOK = 0;
+function amtAsk(a, inp, go) {
+  if (document.querySelector('.ckalert')) return;
+  askBox('🔎', 'הסכום נכון?', 'כתבת סכום של <b>' + money(a) + '</b>.<br>לבדוק שאין טעות בהקלדה.', [['yes', 'כן, הסכום נכון', 'save'], ['no', 'לא, לתקן', 'cancel']], x => { if (x === 'yes') { go(); return; } const i = $(inp); if (i) { i.focus(); i.select(); } });
+}
 function saveCard(ok, dok, tok) {
   TRIED = true; if (missCard().length) return;
+  const am = num($('f-amt').value), was = F.id ? Number((DATA.cards.find(x => x.id === F.id) || {}).amount) || 0 : 0;
+  if (am > AMT_ASK && am !== was && am !== AMTOK) { amtAsk(am, 'f-amt', () => { AMTOK = am; saveCard(ok, dok, tok); }); return; }
   if (!ok && F.stage === STG.open && F.paid === 'כן') { askBox('💳', 'סימנת שהיא שילמה', 'אם היא שילמה, היא כבר סגרה.<br>לסמן "סגרה"?', [['yes', 'כן, היא סגרה', 'save'], ['no', 'לא, להשאיר הצעה', 'cancel']], a => {
     if (a === 'yes') { F.stage = STG.closed; renderCard(); if (missCard().length) { $('f-miss').scrollIntoView({behavior: 'smooth', block: 'center'}); return; } }
     saveCard(true, dok); }); return; }
@@ -1057,7 +1066,7 @@ function saveCard(ok, dok, tok) {
     created: old.created || nowS, updated: nowS
   });
   toast(c.follow !== $('f-follow').value ? 'נשמר ✓ בשישי ובשבת סגור, החזרה עברה ליום ראשון' : F.id ? 'הכרטיס עודכן ✓' : (c.stage === STG.open ? 'ההצעה נשמרה ✓' : 'המכירה נשמרה ✓'));
-  DUPANS = null; resetCard(); enqueue('saveCard', 'cards', c, view);
+  DUPANS = null; AMTOK = 0; resetCard(); enqueue('saveCard', 'cards', c, view);
 }
 function editCard(id) {
   const c = DATA.cards.find(x => x.id === id); if (!c) return;
@@ -1319,7 +1328,9 @@ function wizWho() {
   if (phoneBad(W.phone)) { $('w-miss').textContent = PHONE_MSG; $('w-phone').focus(); return; }
   cardDupAsk({phone: W.phone, cust: W.cust}, '', () => wizNext());
 }
-function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; } W.amount = a; wizNext(); }
+function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; }
+  const go = () => { W.amount = W.amtOk = a; wizNext(); };
+  if (a > AMT_ASK && a !== W.amtOk) amtAsk(a, 'w-amt', go); else { W.amount = a; wizNext(); } }
 function wizFollow() { const v = $('w-follow').value; if (!v) { $('w-miss').textContent = 'בחרי מתי לחזור אליה'; return; } W.follow = openDay(v); wizSave(); if (v !== openDay(v)) toast('בשישי ובשבת המכון סגור. החזרה עברה ליום ראשון'); }
 function wizSave(tok) {
   if ($('w-notes')) W.notes = $('w-notes').value.trim();
