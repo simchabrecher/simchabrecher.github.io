@@ -602,6 +602,9 @@ const phoneDigits = p => { let d = String(p || '').replace(/\D/g, ''); if (d.ind
 const phoneBad = p => { const d = phoneDigits(p); return !!d && !(/^0[57]\d{8}$/.test(d) || /^0[2-489]\d{7}$/.test(d)); };
 const PHONE_MSG = 'מספר הטלפון לא תקין. נייד: 10 ספרות (למשל 050-1234567). נייח: 9 ספרות (למשל 02-1234567).';
 const num = v => Number(String(v || '').replace(/[^\d.]/g, '')) || 0;
+// שני מחירים באותו שדה ("500/1430") היו מתחברים למספר אחד. פסיק או רווח של אלפים ("1,350") מותר.
+const twoAmts = v => (String(v || '').replace(/(\d)[,\s](?=\d{3}(?!\d))/g, '$1').match(/\d+(\.\d+)?/g) || []).length > 1;
+const ONEAMT = 'סכום אחד בלבד (מחיר נוסף אפשר לכתוב בהערות)';
 
 function go(id) {
   ['s-names', 's-pin', 's-app', 's-mlogin', 's-mgr'].forEach(s => $(s).classList.toggle('hide', s !== id));
@@ -993,7 +996,8 @@ function missCard() {
   if (!$('f-cust').value.trim()) m.push('שם הלקוחה');
   if (F.stage === STG.open && !$('f-phone').value.trim()) m.push('טלפון');
   else if (phoneBad($('f-phone').value)) m.push('טלפון תקין (נייד 10 ספרות, נייח 9)');
-  if (!num($('f-amt').value)) m.push('סכום');
+  if (!num($('f-amt').value)) m.push('סכום'); else if (twoAmts($('f-amt').value)) m.push(ONEAMT);
+  if (twoAmts($('f-paidAmt').value)) m.push('כמה שולם: סכום אחד בלבד');
   if (F.stage === STG.closed && F.paid === 'כן' && !F.pay) m.push('איך שילמה');
   if (F.stage === STG.open && !$('f-follow').value) m.push('מתי לחזור אליה');
   if (!F.nc) m.push('לקוחה חדשה או חידוש');
@@ -1044,8 +1048,8 @@ function amtAsk(a, inp, go) {
 }
 function saveCard(ok, dok, tok) {
   TRIED = true; if (missCard().length) return;
-  const am = num($('f-amt').value), was = F.id ? Number((DATA.cards.find(x => x.id === F.id) || {}).amount) || 0 : 0;
-  if (am > AMT_ASK && am !== was && am !== AMTOK) { amtAsk(am, 'f-amt', () => { AMTOK = am; saveCard(ok, dok, tok); }); return; }
+  const am = num($('f-amt').value);
+  if (am > AMT_ASK && am !== AMTOK) { amtAsk(am, 'f-amt', () => { AMTOK = am; saveCard(ok, dok, tok); }); return; }
   if (!ok && F.stage === STG.open && F.paid === 'כן') { askBox('💳', 'סימנת שהיא שילמה', 'אם היא שילמה, היא כבר סגרה.<br>לסמן "סגרה"?', [['yes', 'כן, היא סגרה', 'save'], ['no', 'לא, להשאיר הצעה', 'cancel']], a => {
     if (a === 'yes') { F.stage = STG.closed; renderCard(); if (missCard().length) { $('f-miss').scrollIntoView({behavior: 'smooth', block: 'center'}); return; } }
     saveCard(true, dok); }); return; }
@@ -1308,6 +1312,7 @@ $('wiz').addEventListener('click', e => {
   if (b.dataset.n !== undefined) { W.niche = b.dataset.n; wizNext(); }
   else if (b.dataset.p !== undefined) {
     if (b.dataset.p) { W.paid = 'כן'; W.pay = b.dataset.p; } else { W.paid = 'לא'; W.pay = ''; }
+    if ($('w-paidAmt') && twoAmts($('w-paidAmt').value)) { toast('כמה שולם: צריך לכתוב סכום אחד בלבד'); $('w-paidAmt').focus(); return; }
     const pa = $('w-paidAmt') ? num($('w-paidAmt').value) : 0; W.paidAmt = W.paid === 'כן' ? (pa || W.amount) : 0; wizSave();
   }
   else if (b.dataset.f !== undefined) { W.follow = b.dataset.f; wizSave(); }
@@ -1329,6 +1334,7 @@ function wizWho() {
   cardDupAsk({phone: W.phone, cust: W.cust}, '', () => wizNext());
 }
 function wizAmt() { const a = num($('w-amt').value); if (!a) { $('w-miss').textContent = 'צריך לכתוב סכום'; return; }
+  if (twoAmts($('w-amt').value)) { $('w-miss').textContent = 'צריך לכתוב ' + ONEAMT; $('w-amt').focus(); return; }
   const go = () => { W.amount = W.amtOk = a; wizNext(); };
   if (a > AMT_ASK && a !== W.amtOk) amtAsk(a, 'w-amt', go); else { W.amount = a; wizNext(); } }
 function wizFollow() { const v = $('w-follow').value; if (!v) { $('w-miss').textContent = 'בחרי מתי לחזור אליה'; return; } W.follow = openDay(v); wizSave(); if (v !== openDay(v)) toast('בשישי ובשבת המכון סגור. החזרה עברה ליום ראשון'); }
